@@ -161,16 +161,20 @@ const PemeriksaanList = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setSelectedItem(r);
-              setIsDeleteOpen(true);
-            }}
-          >
-            <Trash2 className="w-3.5 h-3.5 text-red-500" />
-          </Button>
+          {role === 'dokter' || role === 'admin' ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelectedItem(r);
+                setIsDeleteOpen(true);
+              }}
+            >
+              <Trash2 className="w-3.5 h-3.5 text-red-500" />
+            </Button>
+          ) : (
+            <span className="text-[11px] text-slate-400">Hanya lihat</span>
+          )}
         </div>
       )
     }
@@ -187,9 +191,11 @@ const PemeriksaanList = () => {
             Rekam medis pemeriksaan klinis balita oleh dokter Puskesmas Kebun Kopi
           </p>
         </div>
-        <Button variant="primary" icon={Plus} onClick={openAdd}>
-          Catat Pemeriksaan Baru
-        </Button>
+        {(role === 'dokter' || role === 'admin') && (
+          <Button variant="primary" icon={Plus} onClick={openAdd}>
+            Catat Pemeriksaan Baru
+          </Button>
+        )}
       </div>
 
       <Table

@@ -201,19 +201,25 @@ const OrangTuaList = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>
-            <Edit className="w-3.5 h-3.5 text-blue-600" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setSelectedOrtu(r);
-              setIsDeleteOpen(true);
-            }}
-          >
-            <Trash2 className="w-3.5 h-3.5 text-red-500" />
-          </Button>
+          {role !== 'dokter' ? (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>
+                <Edit className="w-3.5 h-3.5 text-blue-600" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSelectedOrtu(r);
+                  setIsDeleteOpen(true);
+                }}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-red-500" />
+              </Button>
+            </>
+          ) : (
+            <span className="text-[11px] text-slate-400">Hanya lihat</span>
+          )}
         </div>
       )
     }
@@ -230,9 +236,11 @@ const OrangTuaList = () => {
             Daftar orang tua dan keluarga balita terdaftar di Posyandu Puskesmas Kebun Kopi
           </p>
         </div>
-        <Button variant="primary" icon={Plus} onClick={openAdd}>
-          Tambah Orang Tua
-        </Button>
+        {role !== 'dokter' && (
+          <Button variant="primary" icon={Plus} onClick={openAdd}>
+            Tambah Orang Tua
+          </Button>
+        )}
       </div>
 
       <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-soft flex flex-col sm:flex-row gap-3">

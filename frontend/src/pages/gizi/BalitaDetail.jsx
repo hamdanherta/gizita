@@ -255,7 +255,7 @@ const BalitaDetail = () => {
             </Link>
           )}
 
-          {role === 'dokter' && (
+          {(role === 'dokter' || role === 'admin') && (
             <>
               <Button
                 variant="primary"

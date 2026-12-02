@@ -156,16 +156,20 @@ const RekomendasiList = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setSelectedItem(r);
-              setIsDeleteOpen(true);
-            }}
-          >
-            <Trash2 className="w-3.5 h-3.5 text-red-500" />
-          </Button>
+          {role === 'dokter' || role === 'admin' ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelectedItem(r);
+                setIsDeleteOpen(true);
+              }}
+            >
+              <Trash2 className="w-3.5 h-3.5 text-red-500" />
+            </Button>
+          ) : (
+            <span className="text-[11px] text-slate-400">Hanya lihat</span>
+          )}
         </div>
       )
     }
@@ -182,9 +186,11 @@ const RekomendasiList = () => {
             Arahan dan rekomendasi tata laksana nutrisi dokter puskesmas untuk ditindaklanjuti oleh petugas gizi
           </p>
         </div>
-        <Button variant="primary" icon={Plus} onClick={openAdd}>
-          Beri Rekomendasi Baru
-        </Button>
+        {(role === 'dokter' || role === 'admin') && (
+          <Button variant="primary" icon={Plus} onClick={openAdd}>
+            Beri Rekomendasi Baru
+          </Button>
+        )}
       </div>
 
       <Table
