@@ -192,42 +192,51 @@ const Login = () => {
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-teal-600/30 bg-teal-50/50 hover:bg-teal-50 hover:border-teal-600 text-teal-700 text-xs font-bold transition-all shadow-2xs active:scale-[0.98]"
                 >
                   <UserPlus className="w-4 h-4" />
-                  Daftar Akun Baru (Admin, Petugas, Dokter)
+                  Daftar Akun Baru (Admin, Petugas, Dokter, Orang Tua)
                 </Link>
               </div>
             </form>
 
             {/* Demo Accounts Box for Rapid Testing */}
             <div className="mt-8 pt-6 border-t border-slate-200">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 text-center mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 text-center mb-3">
                 Akun Demo Pengujian Cepat
               </p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('saragizi', 'saragizi')}
-                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 transition-all text-center group"
+                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 hover:-translate-y-0.5 active:scale-[0.98] transition-all text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 cursor-pointer"
                 >
                   <span className="text-xs font-bold text-slate-800 group-hover:text-teal-700">Admin</span>
-                  <span className="text-[10px] text-slate-400 font-mono mt-0.5">saragizi</span>
+                  <span className="text-[10px] text-slate-500 font-mono mt-0.5">saragizi</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('ditagizi', 'ditagizi')}
-                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 transition-all text-center group"
+                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 hover:-translate-y-0.5 active:scale-[0.98] transition-all text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 cursor-pointer"
                 >
                   <span className="text-xs font-bold text-slate-800 group-hover:text-teal-700">Petugas Gizi</span>
-                  <span className="text-[10px] text-slate-400 font-mono mt-0.5">ditagizi</span>
+                  <span className="text-[10px] text-slate-500 font-mono mt-0.5">ditagizi</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('rasyidgizi', 'rasyidgizi')}
-                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 transition-all text-center group"
+                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 hover:-translate-y-0.5 active:scale-[0.98] transition-all text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 cursor-pointer"
                 >
                   <span className="text-xs font-bold text-slate-800 group-hover:text-teal-700">Dokter</span>
-                  <span className="text-[10px] text-slate-400 font-mono mt-0.5">rasyidgizi</span>
+                  <span className="text-[10px] text-slate-500 font-mono mt-0.5">rasyidgizi</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('ortugizi', 'ortugizi')}
+                  className="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 hover:-translate-y-0.5 active:scale-[0.98] transition-all text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 cursor-pointer"
+                >
+                  <span className="text-xs font-bold text-slate-800 group-hover:text-teal-700">Orang Tua</span>
+                  <span className="text-[10px] text-slate-500 font-mono mt-0.5">ortugizi</span>
                 </button>
               </div>
             </div>

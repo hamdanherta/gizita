@@ -52,6 +52,14 @@ class CronService {
           tipe: 'jadwal',
           referensiId: `jadwal-${item.id}`
         });
+
+        await NotificationService.notifyRole({
+          role: 'orang_tua',
+          judul,
+          pesan,
+          tipe: 'jadwal',
+          referensiId: `jadwal-${item.id}`
+        });
       }
 
       // 2. Cek Jadwal PMT
@@ -69,6 +77,14 @@ class CronService {
 
         await NotificationService.notifyRole({
           role: 'petugas_gizi',
+          judul,
+          pesan,
+          tipe: 'jadwal',
+          referensiId: `pmt-${targetDateStr}`
+        });
+
+        await NotificationService.notifyRole({
+          role: 'orang_tua',
           judul,
           pesan,
           tipe: 'jadwal',

@@ -1,5 +1,5 @@
 const app = require('./app');
-const { sequelize, Puskesmas, WilayahPosyandu, PengaturanSistem, WhoLms } = require('./models');
+const { sequelize, Puskesmas, WilayahPosyandu, PengaturanSistem, WhoLms, User } = require('./models');
 const CronService = require('./services/cronService');
 const whoStandards = require('who-growth-standards');
 const mysql = require('mysql2/promise');
@@ -32,6 +32,12 @@ async function ensureDatabaseAndSchema() {
 
   // 2. Buat seluruh tabel otomatis jika belum ada di database
   await sequelize.sync();
+  // Pastikan kolom ENUM role pada tabel users mendukung peran 'orang_tua' pada database lama
+  try {
+    await sequelize.query("ALTER TABLE `users` MODIFY COLUMN `role` ENUM('admin', 'petugas_gizi', 'dokter', 'orang_tua') NOT NULL DEFAULT 'petugas_gizi'");
+  } catch (err) {
+    console.warn('⚠️ Catatan migrasi kolom role:', err.message);
+  }
   console.log('✅ Skema tabel database (19 tabel) siap dan sinkron!');
 
   // 3. Pastikan data profil Puskesmas default ada
@@ -66,43 +72,62 @@ async function ensureDatabaseAndSchema() {
       ]);
     }
 
-    const uCount = await User.count();
-    if (uCount === 0) {
-      const bcrypt = require('bcryptjs');
-      const salt = await bcrypt.genSalt(10);
-      await User.bulkCreate([
-        {
-          nama: 'Administrator Sara',
-          username: 'saragizi',
-          email: 'saragizi@gizita.id',
-          password_hash: await bcrypt.hash('saragizi', salt),
-          role: 'admin',
+    const bcrypt = require('bcryptjs');
+    const demoUsers = [
+      {
+        nama: 'Administrator Sara',
+        username: 'saragizi',
+        email: 'saragizi@gizita.id',
+        rawPassword: 'saragizi',
+        role: 'admin',
+        no_hp: '081111111111'
+      },
+      {
+        nama: 'Dita, S.Gz (Petugas Gizi)',
+        username: 'ditagizi',
+        email: 'ditagizi@gizita.id',
+        rawPassword: 'ditagizi',
+        role: 'petugas_gizi',
+        no_hp: '082222222222'
+      },
+      {
+        nama: 'dr. Rasyid (Dokter Puskesmas)',
+        username: 'rasyidgizi',
+        email: 'rasyidgizi@gizita.id',
+        rawPassword: 'rasyidgizi',
+        role: 'dokter',
+        no_hp: '083333333333'
+      },
+      {
+        nama: 'Ibu Ani (Orang Tua)',
+        username: 'ortugizi',
+        email: 'ortugizi@gizita.id',
+        rawPassword: 'ortugizi',
+        role: 'orang_tua',
+        no_hp: '084444444444'
+      }
+    ];
+
+    let createdDemo = 0;
+    for (const demo of demoUsers) {
+      const exists = await User.findOne({ where: { username: demo.username } });
+      if (!exists) {
+        const salt = await bcrypt.genSalt(10);
+        await User.create({
+          nama: demo.nama,
+          username: demo.username,
+          email: demo.email,
+          password_hash: await bcrypt.hash(demo.rawPassword, salt),
+          role: demo.role,
           puskesmas_id: pusk.id,
-          no_hp: '081111111111',
+          no_hp: demo.no_hp,
           status_aktif: true
-        },
-        {
-          nama: 'Dita, S.Gz (Petugas Gizi)',
-          username: 'ditagizi',
-          email: 'ditagizi@gizita.id',
-          password_hash: await bcrypt.hash('ditagizi', salt),
-          role: 'petugas_gizi',
-          puskesmas_id: pusk.id,
-          no_hp: '082222222222',
-          status_aktif: true
-        },
-        {
-          nama: 'dr. Rasyid (Dokter Puskesmas)',
-          username: 'rasyidgizi',
-          email: 'rasyidgizi@gizita.id',
-          password_hash: await bcrypt.hash('rasyidgizi', salt),
-          role: 'dokter',
-          puskesmas_id: pusk.id,
-          no_hp: '083333333333',
-          status_aktif: true
-        }
-      ]);
-      console.log('✅ Akun demo awal (saragizi, ditagizi, rasyidgizi) berhasil dibuat otomatis.');
+        });
+        createdDemo++;
+      }
+    }
+    if (createdDemo > 0) {
+      console.log(`✅ ${createdDemo} akun demo awal berhasil dibuat otomatis.`);
     }
 
     const whoCount = await WhoLms.count();

@@ -81,13 +81,21 @@ const Dashboard = () => {
       <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-soft-lg">
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-800/90 border border-lime-400/60 text-lime-300 text-xs font-semibold mb-3 shadow-xs">
-            {role === 'admin' ? 'Hak Akses: Administrator' : role === 'dokter' ? 'Hak Akses: Dokter Puskesmas' : 'Hak Akses: Petugas Gizi'}
+            {role === 'admin'
+              ? 'Hak Akses: Administrator'
+              : role === 'dokter'
+              ? 'Hak Akses: Dokter Puskesmas'
+              : role === 'orang_tua'
+              ? 'Hak Akses: Orang Tua'
+              : 'Hak Akses: Petugas Gizi'}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Selamat Datang, {user?.nama}!
           </h1>
           <p className="mt-2 text-sm text-teal-100/90 leading-relaxed">
-            Sistem Informasi Pemantauan dan Perencanaan Gizi Balita (Gizita) Puskesmas Kebun Kopi. Pantau indikator pertumbuhan dan status gizi anak secara berkala.
+            {role === 'orang_tua'
+              ? 'Pantau data gizi balita, grafik pertumbuhan KMS, jadwal posyandu, jadwal distribusi PMT, serta referensi menu makanan bergizi Puskesmas Kebun Kopi.'
+              : 'Sistem Informasi Pemantauan dan Perencanaan Gizi Balita (Gizita) Puskesmas Kebun Kopi. Pantau indikator pertumbuhan dan status gizi anak secara berkala.'}
           </p>
         </div>
         <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-64 h-64 rounded-full bg-lime-400/15 blur-3xl pointer-events-none" />
@@ -226,7 +234,7 @@ const Dashboard = () => {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-bold text-slate-900">Jadwal Distribusi PMT Terdekat</h3>
                 <Link to="/pmt/jadwal" className="text-xs font-semibold text-teal-700 hover:text-teal-900 flex items-center gap-1">
-                  Kelola PMT <ArrowRight className="w-3.5 h-3.5" />
+                  {role === 'petugas_gizi' ? 'Kelola PMT' : 'Lihat Jadwal'} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
               <div className="space-y-2.5">

@@ -197,7 +197,7 @@ const IntervensiList = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          {role !== 'dokter' && (
+          {role === 'admin' || role === 'petugas_gizi' ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>
                 <Edit className="w-3.5 h-3.5 text-blue-600" />
@@ -213,6 +213,8 @@ const IntervensiList = () => {
                 <Trash2 className="w-3.5 h-3.5 text-red-500" />
               </Button>
             </>
+          ) : (
+            <span className="text-[11px] text-slate-400">Hanya lihat</span>
           )}
         </div>
       )
@@ -230,7 +232,7 @@ const IntervensiList = () => {
             Pengelolaan program pemulihan gizi (PMT, konseling, rujukan, suplementasi mikro) balita
           </p>
         </div>
-        {role !== 'dokter' && (
+        {(role === 'admin' || role === 'petugas_gizi') && (
           <Button variant="primary" icon={Plus} onClick={openAdd}>
             Susun Rencana Intervensi
           </Button>

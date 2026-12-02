@@ -247,7 +247,7 @@ const BalitaDetail = () => {
 
         {/* Action Buttons for Roles */}
         <div className="flex items-center gap-2">
-          {role !== 'dokter' && (
+          {(role === 'admin' || role === 'petugas_gizi') && (
             <Link to={`/pengukuran/input?balita_id=${balita.id}`}>
               <Button variant="primary" size="sm" icon={Scale}>
                 Input Pengukuran

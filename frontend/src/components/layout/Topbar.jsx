@@ -79,7 +79,8 @@ const Topbar = ({ onOpenSidebar }) => {
   const roleLabel = {
     admin: 'Administrator',
     petugas_gizi: 'Petugas Gizi',
-    dokter: 'Dokter Puskesmas'
+    dokter: 'Dokter Puskesmas',
+    orang_tua: 'Orang Tua'
   }[user?.role] || user?.role;
 
   return (

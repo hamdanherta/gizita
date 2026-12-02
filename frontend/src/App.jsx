@@ -91,18 +91,22 @@ function App() {
               <Route path="/admin/pengaturan" element={<SystemSettings />} />
             </Route>
 
-            {/* Shared Monitoring, PMT, Medis & Laporan Routes (hak edit/hapus diatur per role di masing-masing halaman & API) */}
-            <Route element={<ProtectedRoute allowedRoles={['admin', 'petugas_gizi', 'dokter']} />}>
+            {/* Shared Routes untuk Semua Role (termasuk Orang Tua - mode baca untuk non-petugas) */}
+            <Route element={<ProtectedRoute allowedRoles={['admin', 'petugas_gizi', 'dokter', 'orang_tua']} />}>
               <Route path="/balita" element={<BalitaList />} />
               <Route path="/balita/:id" element={<BalitaDetail />} />
-              <Route path="/orang-tua" element={<OrangTuaList />} />
               <Route path="/pantau-pertumbuhan" element={<GrowthMonitoring />} />
               <Route path="/status-gizi" element={<StatusGiziList />} />
-              <Route path="/intervensi" element={<IntervensiList />} />
               <Route path="/pmt/jadwal" element={<JadwalPmt />} />
-              <Route path="/pmt/konsumsi" element={<KonsumsiPmt />} />
               <Route path="/menu" element={<MenuMakanan />} />
               <Route path="/jadwal-posyandu" element={<JadwalPosyandu />} />
+            </Route>
+
+            {/* Staff Routes (Admin, Petugas Gizi, Dokter) */}
+            <Route element={<ProtectedRoute allowedRoles={['admin', 'petugas_gizi', 'dokter']} />}>
+              <Route path="/orang-tua" element={<OrangTuaList />} />
+              <Route path="/intervensi" element={<IntervensiList />} />
+              <Route path="/pmt/konsumsi" element={<KonsumsiPmt />} />
               <Route path="/dokter/pemeriksaan" element={<PemeriksaanList />} />
               <Route path="/dokter/rekomendasi" element={<RekomendasiList />} />
               <Route path="/laporan" element={<Laporan />} />

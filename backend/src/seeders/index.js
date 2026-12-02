@@ -88,11 +88,12 @@ async function seedDatabase() {
   ]);
 
   // 4. Users (Demo Accounts)
-  console.log('🌱 Menyiapkan akun demo (saragizi, ditagizi, rasyidgizi)...');
+  console.log('🌱 Menyiapkan akun demo (saragizi, ditagizi, rasyidgizi, ortugizi)...');
   const salt = await bcrypt.genSalt(10);
   const adminPass = await bcrypt.hash('saragizi', salt);
   const petugasPass = await bcrypt.hash('ditagizi', salt);
   const dokterPass = await bcrypt.hash('rasyidgizi', salt);
+  const ortuPass = await bcrypt.hash('ortugizi', salt);
 
   const adminUser = await User.create({
     nama: 'Administrator Sara',
@@ -124,6 +125,17 @@ async function seedDatabase() {
     role: 'dokter',
     puskesmas_id: puskesmas.id,
     no_hp: '083333333333',
+    status_aktif: true
+  });
+
+  await User.create({
+    nama: 'Ibu Ani (Orang Tua)',
+    username: 'ortugizi',
+    email: 'ortugizi@gizita.id',
+    password_hash: ortuPass,
+    role: 'orang_tua',
+    puskesmas_id: puskesmas.id,
+    no_hp: '084444444444',
     status_aktif: true
   });
 

@@ -136,10 +136,31 @@ const Sidebar = ({ isOpen, onClose }) => {
     }
   ];
 
+  const orangTuaMenuGroups = [
+    {
+      label: 'Pemantauan Gizi Balita',
+      items: [
+        { title: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+        { title: 'Data Balita', path: '/balita', icon: Baby },
+        { title: 'Status Gizi Balita', path: '/status-gizi', icon: Activity },
+        { title: 'Grafik KMS Balita', path: '/pantau-pertumbuhan', icon: LineChart }
+      ]
+    },
+    {
+      label: 'Jadwal & Menu PMT',
+      items: [
+        { title: 'Jadwal Posyandu', path: '/jadwal-posyandu', icon: MapPin },
+        { title: 'Jadwal PMT', path: '/pmt/jadwal', icon: CalendarDays },
+        { title: 'Menu Makanan PMT', path: '/menu', icon: Utensils }
+      ]
+    }
+  ];
+
   let currentMenuGroups = [];
   if (role === 'admin') currentMenuGroups = adminMenuGroups;
   else if (role === 'petugas_gizi') currentMenuGroups = petugasMenuGroups;
   else if (role === 'dokter') currentMenuGroups = dokterMenuGroups;
+  else if (role === 'orang_tua') currentMenuGroups = orangTuaMenuGroups;
 
   const NavItem = ({ item }) => (
     <NavLink

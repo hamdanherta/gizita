@@ -242,7 +242,7 @@ const BalitaList = () => {
           >
             <Eye className="w-4 h-4" />
           </Link>
-          {role !== 'dokter' && (
+          {(role === 'admin' || role === 'petugas_gizi') && (
             <>
               <button
                 onClick={() => openEdit(r)}
@@ -277,7 +277,7 @@ const BalitaList = () => {
             Daftar anak balita (0-60 bulan) dalam pemantauan gizi Puskesmas Kebun Kopi
           </p>
         </div>
-        {role !== 'dokter' && (
+        {(role === 'admin' || role === 'petugas_gizi') && (
           <Button variant="primary" icon={Plus} onClick={openAdd}>
             Daftarkan Balita Baru
           </Button>

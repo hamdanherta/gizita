@@ -79,9 +79,10 @@ class NotificationService {
     const judul = `Jadwal Posyandu ${posyanduNama} ${action === 'dibuat' ? 'Baru' : 'Diperbarui'}`;
     const pesan = `Terdapat kegiatan Posyandu pada tanggal ${jadwal.tanggal} pukul ${jadwal.jam_mulai || '08:00'} di ${jadwal.lokasi || posyanduNama}.`;
     
-    // Kirim ke dokter dan petugas gizi
+    // Kirim ke dokter, petugas gizi, dan orang tua
     await this.notifyRole({ role: 'dokter', judul, pesan, tipe: 'jadwal', referensiId: `jadwal-${jadwal.id}` });
     await this.notifyRole({ role: 'petugas_gizi', judul, pesan, tipe: 'jadwal', referensiId: `jadwal-${jadwal.id}` });
+    await this.notifyRole({ role: 'orang_tua', judul, pesan, tipe: 'jadwal', referensiId: `jadwal-${jadwal.id}` });
   }
 }
 

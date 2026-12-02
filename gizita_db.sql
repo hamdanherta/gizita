@@ -18,7 +18,7 @@ DROP TABLE IF EXISTS `wilayah_posyandu`;
 CREATE TABLE IF NOT EXISTS `wilayah_posyandu` (`id` INTEGER auto_increment , `puskesmas_id` INTEGER NOT NULL, `nama_posyandu` VARCHAR(150) NOT NULL, `kelurahan_desa` VARCHAR(100), `alamat` TEXT, `nama_kader` VARCHAR(150), `telepon_kader` VARCHAR(30), `created_at` DATETIME NOT NULL, `updated_at` DATETIME NOT NULL, PRIMARY KEY (`id`), FOREIGN KEY (`puskesmas_id`) REFERENCES `puskesmas` (`id`) ON DELETE CASCADE ON UPDATE CASCADE) ENGINE=InnoDB;;
 
 DROP TABLE IF EXISTS `users`;
-CREATE TABLE IF NOT EXISTS `users` (`id` INTEGER auto_increment , `nama` VARCHAR(150) NOT NULL, `username` VARCHAR(100) NOT NULL UNIQUE, `email` VARCHAR(150) NOT NULL UNIQUE, `password_hash` VARCHAR(255) NOT NULL, `role` ENUM('admin', 'petugas_gizi', 'dokter') NOT NULL DEFAULT 'petugas_gizi', `puskesmas_id` INTEGER, `no_hp` VARCHAR(30), `status_aktif` TINYINT(1) DEFAULT true, `last_login` DATETIME, `created_at` DATETIME NOT NULL, `updated_at` DATETIME NOT NULL, PRIMARY KEY (`id`), FOREIGN KEY (`puskesmas_id`) REFERENCES `puskesmas` (`id`) ON DELETE SET NULL ON UPDATE CASCADE) ENGINE=InnoDB;;
+CREATE TABLE IF NOT EXISTS `users` (`id` INTEGER auto_increment , `nama` VARCHAR(150) NOT NULL, `username` VARCHAR(100) NOT NULL UNIQUE, `email` VARCHAR(150) NOT NULL UNIQUE, `password_hash` VARCHAR(255) NOT NULL, `role` ENUM('admin', 'petugas_gizi', 'dokter', 'orang_tua') NOT NULL DEFAULT 'petugas_gizi', `puskesmas_id` INTEGER, `no_hp` VARCHAR(30), `status_aktif` TINYINT(1) DEFAULT true, `last_login` DATETIME, `created_at` DATETIME NOT NULL, `updated_at` DATETIME NOT NULL, PRIMARY KEY (`id`), FOREIGN KEY (`puskesmas_id`) REFERENCES `puskesmas` (`id`) ON DELETE SET NULL ON UPDATE CASCADE) ENGINE=InnoDB;;
 
 DROP TABLE IF EXISTS `who_lms`;
 CREATE TABLE IF NOT EXISTS `who_lms` (`id` INTEGER auto_increment , `indikator` ENUM('BBU', 'TBU', 'BBPB', 'BBTB') NOT NULL, `jenis_kelamin` ENUM('L', 'P') NOT NULL, `umur_bulan_atau_tinggi` DECIMAL(6,2) NOT NULL COMMENT 'Bulan (0-60) untuk BBU/TBU, atau cm (45-120) untuk BBPB/BBTB', `l` DOUBLE PRECISION NOT NULL, `m` DOUBLE PRECISION NOT NULL, `s` DOUBLE PRECISION NOT NULL, `created_at` DATETIME NOT NULL, `updated_at` DATETIME NOT NULL, PRIMARY KEY (`id`)) ENGINE=InnoDB;;
@@ -92,12 +92,13 @@ INSERT INTO `wilayah_posyandu` (`id`, `puskesmas_id`, `nama_posyandu`, `keluraha
 (4, 1, 'Posyandu Kamboja', 'Kebun Kopi', 'RT 15 Kelurahan Kebun Kopi', 'Ibu Mariana', '081234567804', NOW(), NOW());
 
 -- -------------------------------------------------------------
--- Data: Akun Pengguna Resmi (Password: saragizi, ditagizi, rasyidgizi)
+-- Data: Akun Pengguna Resmi (Password: saragizi, ditagizi, rasyidgizi, ortugizi)
 -- -------------------------------------------------------------
 INSERT INTO `users` (`id`, `nama`, `username`, `email`, `password_hash`, `role`, `puskesmas_id`, `no_hp`, `status_aktif`, `createdAt`, `updatedAt`) VALUES
-(1, 'Administrator Sara', 'saragizi', 'saragizi@gizita.id', '$2a$10$1AfeHPKMS7eZcnbgYEQ6WeVFAB455p54yt.t2fAdWLqdAO..gtJo2', 'admin', 1, '081111111111', 1, NOW(), NOW()),
-(2, 'Dita, S.Gz (Petugas Gizi)', 'ditagizi', 'ditagizi@gizita.id', '$2a$10$1AfeHPKMS7eZcnbgYEQ6We4qmaCpDtsYSciVPfTGVGtWoLvfK/GNO', 'petugas_gizi', 1, '082222222222', 1, NOW(), NOW()),
-(3, 'dr. Rasyid (Dokter Puskesmas)', 'rasyidgizi', 'rasyidgizi@gizita.id', '$2a$10$1AfeHPKMS7eZcnbgYEQ6WemWbi3jEiNVjI.y/WxyiQWhdYQbTSbmK', 'dokter', 1, '083333333333', 1, NOW(), NOW());
+(1, 'Administrator Sara', 'saragizi', 'saragizi@gizita.id', '$2a$10$FeQZNT67MjuYx.Zju9b31uh/9p4CtSiI7ZqPw/3m36nF5rRb5v7Dy', 'admin', 1, '081111111111', 1, NOW(), NOW()),
+(2, 'Dita, S.Gz (Petugas Gizi)', 'ditagizi', 'ditagizi@gizita.id', '$2a$10$FeQZNT67MjuYx.Zju9b31uMolx0melm9g42Ji4j3WqGdHV02x9MQO', 'petugas_gizi', 1, '082222222222', 1, NOW(), NOW()),
+(3, 'dr. Rasyid (Dokter Puskesmas)', 'rasyidgizi', 'rasyidgizi@gizita.id', '$2a$10$FeQZNT67MjuYx.Zju9b31uLofh0HLO5FWfwI7H9XF/SZXqwh5AzSG', 'dokter', 1, '083333333333', 1, NOW(), NOW()),
+(4, 'Ibu Ani (Orang Tua)', 'ortugizi', 'ortugizi@gizita.id', '$2a$10$FeQZNT67MjuYx.Zju9b31uIP/Q2JDz2ukxbi2JQ0DICH7w7UBWB2q', 'orang_tua', 1, '084444444444', 1, NOW(), NOW());
 
 -- -------------------------------------------------------------
 -- Data: Standar Pertumbuhan WHO LMS (728 Baris)

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
   User,
+  Users,
   Mail,
   Lock,
   Phone,
@@ -63,6 +64,13 @@ const Register = () => {
       desc: 'Monitoring status balita dan pemeriksaan medis',
       icon: Stethoscope,
       color: 'blue'
+    },
+    {
+      id: 'orang_tua',
+      title: 'Orang Tua',
+      desc: 'Pantau gizi balita, jadwal posyandu, jadwal & menu PMT',
+      icon: Users,
+      color: 'amber'
     }
   ];
 
@@ -171,21 +179,23 @@ const Register = () => {
               <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
                 Pilih Hak Akses (Role) <span className="text-red-500">*</span>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {roleOptions.map((opt) => {
                   const Icon = opt.icon;
                   const isSelected = formData.role === opt.id;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={opt.id}
+                      aria-pressed={isSelected}
                       onClick={() => handleRoleSelect(opt.id)}
-                      className={`cursor-pointer rounded-2xl p-3 border text-left transition-all duration-150 flex flex-col justify-between ${
+                      className={`cursor-pointer rounded-2xl p-3 border text-left transition-all duration-150 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
                         isSelected
                           ? 'border-teal-600 bg-teal-50/60 ring-2 ring-teal-600/20 shadow-xs'
                           : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50/80'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center justify-between mb-2 w-full">
                         <div
                           className={`w-7 h-7 rounded-lg flex items-center justify-center ${
                             isSelected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600'
@@ -201,11 +211,11 @@ const Register = () => {
                         <span className="font-bold text-xs text-slate-900 block">
                           {opt.title}
                         </span>
-                        <span className="text-[10px] text-slate-500 line-clamp-2 mt-0.5 leading-snug">
+                        <span className="text-[10px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">
                           {opt.desc}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>

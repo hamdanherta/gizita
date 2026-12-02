@@ -96,11 +96,11 @@ class AuthController {
         });
       }
 
-      const validRoles = ['admin', 'petugas_gizi', 'dokter'];
+      const validRoles = ['admin', 'petugas_gizi', 'dokter', 'orang_tua'];
       if (!validRoles.includes(role)) {
         return res.status(400).json({
           success: false,
-          message: 'Role yang dipilih tidak valid. Pilihan: Administrator, Petugas Gizi, atau Dokter.'
+          message: 'Role yang dipilih tidak valid. Pilihan: Administrator, Petugas Gizi, Dokter, atau Orang Tua.'
         });
       }
 

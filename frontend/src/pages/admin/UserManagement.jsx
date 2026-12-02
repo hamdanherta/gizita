@@ -166,8 +166,24 @@ const UserManagement = () => {
     {
       header: 'Peran (Role)',
       render: (r) => (
-        <Badge variant={r.role === 'admin' ? 'info' : r.role === 'dokter' ? 'purple' : 'success'}>
-          {r.role === 'admin' ? 'Administrator' : r.role === 'dokter' ? 'Dokter' : 'Petugas Gizi'}
+        <Badge
+          variant={
+            r.role === 'admin'
+              ? 'info'
+              : r.role === 'dokter'
+              ? 'purple'
+              : r.role === 'orang_tua'
+              ? 'warning'
+              : 'success'
+          }
+        >
+          {r.role === 'admin'
+            ? 'Administrator'
+            : r.role === 'dokter'
+            ? 'Dokter'
+            : r.role === 'orang_tua'
+            ? 'Orang Tua'
+            : 'Petugas Gizi'}
         </Badge>
       )
     },
@@ -275,7 +291,8 @@ const UserManagement = () => {
               { value: '', label: 'Semua Peran' },
               { value: 'admin', label: 'Administrator' },
               { value: 'petugas_gizi', label: 'Petugas Gizi' },
-              { value: 'dokter', label: 'Dokter' }
+              { value: 'dokter', label: 'Dokter' },
+              { value: 'orang_tua', label: 'Orang Tua' }
             ]}
           />
         </div>
@@ -346,6 +363,7 @@ const UserManagement = () => {
               options={[
                 { value: 'petugas_gizi', label: 'Petugas Gizi' },
                 { value: 'dokter', label: 'Dokter' },
+                { value: 'orang_tua', label: 'Orang Tua' },
                 { value: 'admin', label: 'Administrator' }
               ]}
               required
@@ -405,6 +423,7 @@ const UserManagement = () => {
               options={[
                 { value: 'petugas_gizi', label: 'Petugas Gizi' },
                 { value: 'dokter', label: 'Dokter' },
+                { value: 'orang_tua', label: 'Orang Tua' },
                 { value: 'admin', label: 'Administrator' }
               ]}
               required

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Activity, Search, Filter, Download, ArrowRight, Eye, AlertTriangle } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -12,6 +13,7 @@ import Badge from '../../components/common/Badge';
 
 const StatusGiziList = () => {
   const [searchParams] = useSearchParams();
+  const { role } = useAuth();
   const toast = useToast();
 
   const initialPerluPerhatian = searchParams.get('perlu_perhatian') || '';
@@ -176,11 +178,13 @@ const StatusGiziList = () => {
             Daftar lengkap status gizi balita berdasarkan penimbangan terkini standar Permenkes No. 2 Tahun 2020
           </p>
         </div>
-        <Link to="/laporan?jenis=rekap_status_gizi">
-          <Button variant="outline" icon={Download}>
-            Cetak / Ekspor Laporan
-          </Button>
-        </Link>
+        {role !== 'orang_tua' && (
+          <Link to="/laporan?jenis=rekap_status_gizi">
+            <Button variant="outline" icon={Download}>
+              Cetak / Ekspor Laporan
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Filter Bar */}

@@ -176,7 +176,7 @@ const MenuMakanan = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          {role !== 'dokter' && (
+          {role === 'admin' || role === 'petugas_gizi' ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>
                 <Edit className="w-3.5 h-3.5 text-blue-600" />
@@ -192,6 +192,8 @@ const MenuMakanan = () => {
                 <Trash2 className="w-3.5 h-3.5 text-red-500" />
               </Button>
             </>
+          ) : (
+            <span className="text-[11px] text-slate-400">Hanya lihat</span>
           )}
         </div>
       )
@@ -203,13 +205,13 @@ const MenuMakanan = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Utensils className="w-5 h-5 text-teal-600" /> Kelola Menu Makanan Balita
+            <Utensils className="w-5 h-5 text-teal-600" /> {role === 'admin' || role === 'petugas_gizi' ? 'Kelola Menu Makanan Balita' : 'Daftar Menu Makanan PMT Balita'}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Daftar resep menu PMT pemulihan, MPASI, dan makanan keluarga berbasis pangan lokal
           </p>
         </div>
-        {role !== 'dokter' && (
+        {(role === 'admin' || role === 'petugas_gizi') && (
           <Button variant="primary" icon={Plus} onClick={openAdd}>
             Tambah Menu Makanan
           </Button>
