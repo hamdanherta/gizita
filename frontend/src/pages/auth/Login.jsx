@@ -192,7 +192,7 @@ const Login = () => {
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-teal-600/30 bg-teal-50/50 hover:bg-teal-50 hover:border-teal-600 text-teal-700 text-xs font-bold transition-all shadow-2xs active:scale-[0.98]"
                 >
                   <UserPlus className="w-4 h-4" />
-                  Daftar Akun Baru (Admin, Petugas, Dokter, Orang Tua)
+                  Daftar Akun Staf Baru (Admin, Petugas, Dokter)
                 </Link>
               </div>
             </form>

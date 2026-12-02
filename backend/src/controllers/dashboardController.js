@@ -2,6 +2,7 @@ const { Op } = require('sequelize');
 const {
   User,
   Balita,
+  OrangTua,
   WilayahPosyandu,
   Pengukuran,
   StatusGizi,
@@ -19,15 +20,22 @@ class DashboardController {
       const user = req.user;
       const role = user.role;
 
+      // Scope khusus untuk role orang_tua (hanya balita milik orang tua tersebut)
+      const balitaWhere = { status_aktif: true };
+      let myBalitaIds = null;
+      if (role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: user.id } });
+        balitaWhere.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
+
       // 1. Data Umum
-      const totalBalita = await Balita.count({ where: { status_aktif: true } });
+      const totalBalita = await Balita.count({ where: balitaWhere });
       const totalPosyandu = await WilayahPosyandu.count();
       const totalPengguna = await User.count({ where: { status_aktif: true } });
-      const totalIntervensi = await RencanaIntervensi.count({ where: { status: 'berjalan' } });
 
       // 2. Data Balita & Status Gizi Terkini
       const allBalita = await Balita.findAll({
-        where: { status_aktif: true },
+        where: balitaWhere,
         include: [
           { model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] },
           {
@@ -39,6 +47,16 @@ class DashboardController {
           }
         ]
       });
+
+      if (role === 'orang_tua') {
+        myBalitaIds = allBalita.map(b => b.id);
+      }
+
+      const intervensiWhere = { status: 'berjalan' };
+      if (myBalitaIds !== null) {
+        intervensiWhere.balita_id = myBalitaIds.length > 0 ? { [Op.in]: myBalitaIds } : -1;
+      }
+      const totalIntervensi = await RencanaIntervensi.count({ where: intervensiWhere });
 
       const giziCounts = {
         giziBaik: 0,
@@ -109,11 +127,15 @@ class DashboardController {
       });
 
       // 4. Jadwal PMT Terdekat
+      const pmtWhere = {
+        tanggal: { [Op.gte]: new Date().toISOString().split('T')[0] },
+        status: 'terjadwal'
+      };
+      if (myBalitaIds !== null) {
+        pmtWhere.balita_id = myBalitaIds.length > 0 ? { [Op.in]: myBalitaIds } : -1;
+      }
       const jadwalPmtTerdekat = await JadwalPmt.findAll({
-        where: {
-          tanggal: { [Op.gte]: new Date().toISOString().split('T')[0] },
-          status: 'terjadwal'
-        },
+        where: pmtWhere,
         include: [{ model: Balita, as: 'balita', attributes: ['id', 'nama'] }],
         order: [['tanggal', 'ASC']],
         limit: 5

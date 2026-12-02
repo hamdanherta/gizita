@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { JadwalPmt, KonsumsiPmt, Balita, MenuMakanan, RencanaIntervensi, WilayahPosyandu, User } = require('../models');
+const { JadwalPmt, KonsumsiPmt, Balita, MenuMakanan, RencanaIntervensi, WilayahPosyandu, User, OrangTua } = require('../models');
 const { logActivity } = require('../middlewares/activityLogger');
 
 class PmtController {
@@ -18,16 +18,22 @@ class PmtController {
         where.tanggal = { [Op.between]: [startDate, endDate] };
       }
 
+      const balitaWhere = {};
+      if (posyandu_id) {
+        balitaWhere.wilayah_posyandu_id = posyandu_id;
+      }
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        balitaWhere.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
+
       const balitaInclude = {
         model: Balita,
         as: 'balita',
-        attributes: ['id', 'nama', 'nik', 'wilayah_posyandu_id'],
-        include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] }]
+        attributes: ['id', 'nama', 'nik', 'wilayah_posyandu_id', 'orang_tua_id'],
+        include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] }],
+        ...(Object.keys(balitaWhere).length > 0 ? { where: balitaWhere } : {})
       };
-
-      if (posyandu_id) {
-        balitaInclude.where = { wilayah_posyandu_id: posyandu_id };
-      }
 
       const { count, rows } = await JadwalPmt.findAndCountAll({
         where,

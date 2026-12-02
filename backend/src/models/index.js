@@ -31,6 +31,9 @@ User.belongsTo(Puskesmas, { foreignKey: 'puskesmas_id', as: 'puskesmas' });
 WilayahPosyandu.hasMany(OrangTua, { foreignKey: 'wilayah_posyandu_id', as: 'orangTuaList' });
 OrangTua.belongsTo(WilayahPosyandu, { foreignKey: 'wilayah_posyandu_id', as: 'wilayahPosyandu' });
 
+User.hasOne(OrangTua, { foreignKey: 'user_id', as: 'orangTuaProfil' });
+OrangTua.belongsTo(User, { foreignKey: 'user_id', as: 'akunUser' });
+
 WilayahPosyandu.hasMany(Balita, { foreignKey: 'wilayah_posyandu_id', as: 'balitaList' });
 Balita.belongsTo(WilayahPosyandu, { foreignKey: 'wilayah_posyandu_id', as: 'wilayahPosyandu' });
 

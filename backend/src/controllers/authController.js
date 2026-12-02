@@ -96,11 +96,13 @@ class AuthController {
         });
       }
 
-      const validRoles = ['admin', 'petugas_gizi', 'dokter', 'orang_tua'];
+      const validRoles = ['admin', 'petugas_gizi', 'dokter'];
       if (!validRoles.includes(role)) {
         return res.status(400).json({
           success: false,
-          message: 'Role yang dipilih tidak valid. Pilihan: Administrator, Petugas Gizi, Dokter, atau Orang Tua.'
+          message: role === 'orang_tua'
+            ? 'Akun Orang Tua didaftarkan langsung oleh Admin atau Petugas Puskesmas saat pendataan orang tua dan balita.'
+            : 'Role yang dipilih tidak valid. Pilihan: Administrator, Petugas Gizi, atau Dokter.'
         });
       }
 

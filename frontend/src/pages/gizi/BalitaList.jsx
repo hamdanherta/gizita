@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Baby, Plus, Search, Filter, Eye, Edit, Trash2, ArrowUpDown } from 'lucide-react';
+import { Baby, Plus, Search, Eye, Edit, Trash2, KeyRound, UserPlus, Users } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -12,6 +12,7 @@ import Pagination from '../../components/common/Pagination';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Badge from '../../components/common/Badge';
+import ParentAccountModal from '../../components/common/ParentAccountModal';
 
 const BalitaList = () => {
   const { role } = useAuth();
@@ -36,6 +37,20 @@ const BalitaList = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedBalita, setSelectedBalita] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [createdAkun, setCreatedAkun] = useState(null);
+
+  // Mode pendaftaran orang tua saat tambah balita ('existing' | 'new')
+  const [parentMode, setParentMode] = useState('existing');
+  const [newParentData, setNewParentData] = useState({
+    nama_ibu: '',
+    nama_ayah: '',
+    nik: '',
+    no_hp: '',
+    alamat: '',
+    pekerjaan: '',
+    email_akun: '',
+    password_akun: ''
+  });
 
   // Form State
   const [formData, setFormData] = useState({
@@ -101,11 +116,35 @@ const BalitaList = () => {
           fetchBalitas();
         }
       } else {
-        const res = await api.post('/balita', formData);
+        if (parentMode === 'new' && !newParentData.nama_ibu.trim()) {
+          toast.error('Nama ibu wajib diisi untuk membuat data & akun orang tua baru.');
+          setModalLoading(false);
+          return;
+        }
+        const payload =
+          parentMode === 'new'
+            ? {
+                ...formData,
+                orang_tua_id: null,
+                orang_tua_baru: {
+                  ...newParentData,
+                  wilayah_posyandu_id: formData.wilayah_posyandu_id
+                }
+              }
+            : {
+                ...formData,
+                buat_akun_jika_belum: true
+              };
+
+        const res = await api.post('/balita', payload);
         if (res.data.success) {
-          toast.success('Balita baru berhasil didaftarkan.');
+          toast.success(res.data.message || 'Balita baru berhasil didaftarkan.');
           setIsModalOpen(false);
           fetchBalitas();
+          fetchDependencies();
+          if (res.data.akun_login) {
+            setCreatedAkun(res.data.akun_login);
+          }
         }
       }
     } catch (err) {
@@ -133,6 +172,17 @@ const BalitaList = () => {
 
   const openAdd = () => {
     setSelectedBalita(null);
+    setParentMode(orangTuaList.length > 0 ? 'existing' : 'new');
+    setNewParentData({
+      nama_ibu: '',
+      nama_ayah: '',
+      nik: '',
+      no_hp: '',
+      alamat: '',
+      pekerjaan: '',
+      email_akun: '',
+      password_akun: ''
+    });
     setFormData({
       nama: '',
       nik: '',
@@ -425,7 +475,7 @@ const BalitaList = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <Select
               label="Wilayah Posyandu"
               value={formData.wilayah_posyandu_id}
@@ -434,17 +484,128 @@ const BalitaList = () => {
               placeholder="Pilih Posyandu"
               required
             />
+          </div>
+
+          {/* Bagian Orang Tua & Akun Login */}
+          {selectedBalita ? (
             <Select
               label="Orang Tua / Ibu"
               value={formData.orang_tua_id}
               onChange={(e) => setFormData({ ...formData, orang_tua_id: e.target.value })}
               options={orangTuaList.map((o) => ({
                 value: o.id,
-                label: `Ibu ${o.nama_ibu} (${o.nama_ayah || 'Ayah'})`
+                label: `Ibu ${o.nama_ibu} (${o.akunUser ? o.akunUser.email : o.nama_ayah || 'Belum ada akun'})`
               }))}
               placeholder="Pilih Data Orang Tua"
             />
-          </div>
+          ) : (
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  Data Orang Tua & Akun Login
+                </span>
+                <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200">
+                  <button
+                    type="button"
+                    aria-pressed={parentMode === 'existing'}
+                    onClick={() => setParentMode('existing')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      parentMode === 'existing'
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5" /> Orang Tua Terdaftar
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={parentMode === 'new'}
+                    onClick={() => setParentMode('new')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      parentMode === 'new'
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <UserPlus className="w-3.5 h-3.5" /> Orang Tua Baru + Akun
+                  </button>
+                </div>
+              </div>
+
+              {parentMode === 'existing' ? (
+                <div className="space-y-2">
+                  <Select
+                    label="Pilih Orang Tua / Akun Keluarga"
+                    value={formData.orang_tua_id}
+                    onChange={(e) => setFormData({ ...formData, orang_tua_id: e.target.value })}
+                    options={orangTuaList.map((o) => ({
+                      value: o.id,
+                      label: `Ibu ${o.nama_ibu} (${o.akunUser ? o.akunUser.email : 'Belum ada akun - dibuat otomatis'})`
+                    }))}
+                    placeholder="Pilih Data Orang Tua"
+                    required
+                  />
+                  <p className="text-[11px] text-slate-600">
+                    1 akun orang tua dapat terhubung ke beberapa anak. Jika orang tua yang dipilih belum punya akun login, sistem akan langsung membuatkannya dan menampilkan email & passwordnya.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Input
+                      label="Nama Ibu"
+                      value={newParentData.nama_ibu}
+                      onChange={(e) => setNewParentData({ ...newParentData, nama_ibu: e.target.value })}
+                      placeholder="Contoh: Siti Aminah"
+                      required
+                    />
+                    <Input
+                      label="Nama Ayah"
+                      value={newParentData.nama_ayah}
+                      onChange={(e) => setNewParentData({ ...newParentData, nama_ayah: e.target.value })}
+                      placeholder="Contoh: Ahmad Fauzi"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Input
+                      label="No. HP / WhatsApp"
+                      value={newParentData.no_hp}
+                      onChange={(e) => setNewParentData({ ...newParentData, no_hp: e.target.value })}
+                      placeholder="081234567890"
+                    />
+                    <Input
+                      label="Alamat Rumah"
+                      value={newParentData.alamat}
+                      onChange={(e) => setNewParentData({ ...newParentData, alamat: e.target.value })}
+                      placeholder="RT 04 Kelurahan Thehok"
+                    />
+                  </div>
+                  <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-2.5">
+                    <p className="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+                      <KeyRound className="w-3.5 h-3.5 text-teal-700" />
+                      Akun Login Orang Tua (Tampil Otomatis Setelah Disimpan)
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Input
+                        label="Email Login (Opsional)"
+                        type="email"
+                        value={newParentData.email_akun}
+                        onChange={(e) => setNewParentData({ ...newParentData, email_akun: e.target.value })}
+                        placeholder="Kosongkan untuk otomatis"
+                      />
+                      <Input
+                        label="Password Login (Opsional)"
+                        type="text"
+                        value={newParentData.password_akun}
+                        onChange={(e) => setNewParentData({ ...newParentData, password_akun: e.target.value })}
+                        placeholder="Min. 6 karakter / otomatis"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
@@ -456,6 +617,13 @@ const BalitaList = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Modal Tampil Email & Password Akun Orang Tua */}
+      <ParentAccountModal
+        isOpen={Boolean(createdAkun)}
+        onClose={() => setCreatedAkun(null)}
+        akun={createdAkun}
+      />
 
       {/* Confirm Delete */}
       <ConfirmDialog

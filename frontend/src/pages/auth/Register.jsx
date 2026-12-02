@@ -64,13 +64,6 @@ const Register = () => {
       desc: 'Monitoring status balita dan pemeriksaan medis',
       icon: Stethoscope,
       color: 'blue'
-    },
-    {
-      id: 'orang_tua',
-      title: 'Orang Tua',
-      desc: 'Pantau gizi balita, jadwal posyandu, jadwal & menu PMT',
-      icon: Users,
-      color: 'amber'
     }
   ];
 
@@ -179,7 +172,7 @@ const Register = () => {
               <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
                 Pilih Hak Akses (Role) <span className="text-red-500">*</span>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {roleOptions.map((opt) => {
                   const Icon = opt.icon;
                   const isSelected = formData.role === opt.id;
@@ -219,6 +212,9 @@ const Register = () => {
                   );
                 })}
               </div>
+              <p className="mt-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+                Catatan: Akun <strong>Orang Tua</strong> didaftarkan langsung oleh Admin atau Petugas Puskesmas saat pendataan orang tua dan balita.
+              </p>
             </div>
 
             {/* 2. Informasi Pribadi */}

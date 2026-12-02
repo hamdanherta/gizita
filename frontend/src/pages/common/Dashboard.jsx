@@ -104,9 +104,9 @@ const Dashboard = () => {
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Total Balita"
+          title={role === 'orang_tua' ? 'Anak Balita Saya' : 'Total Balita'}
           value={ringkasan?.totalBalita || 0}
-          subtitle="Terdaftar di 4 Posyandu"
+          subtitle={role === 'orang_tua' ? 'Terhubung dengan akun Anda' : 'Terdaftar di 4 Posyandu'}
           icon={Baby}
           color="brand"
         />
@@ -127,7 +127,7 @@ const Dashboard = () => {
         <StatCard
           title={role === 'admin' ? 'Total Pengguna' : 'Wilayah Posyandu'}
           value={role === 'admin' ? (ringkasan?.totalPengguna || 0) : (ringkasan?.totalPosyandu || 0)}
-          subtitle={role === 'admin' ? 'Admin, Petugas, Dokter' : 'Puskesmas Kebun Kopi'}
+          subtitle={role === 'admin' ? 'Admin, Petugas, Dokter, Orang Tua' : 'Puskesmas Kebun Kopi'}
           icon={role === 'admin' ? Users : MapPin}
           color="blue"
         />

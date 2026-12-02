@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserCheck, Plus, Search, Edit, Trash2, Phone, MapPin, Baby } from 'lucide-react';
+import { UserCheck, Plus, Search, Edit, Trash2, Phone, Baby, KeyRound, Mail } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -10,6 +10,7 @@ import Table from '../../components/common/Table';
 import Pagination from '../../components/common/Pagination';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ParentAccountModal from '../../components/common/ParentAccountModal';
 
 const OrangTuaList = () => {
   const { role } = useAuth();
@@ -30,6 +31,10 @@ const OrangTuaList = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedOrtu, setSelectedOrtu] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [creatingAccountId, setCreatingAccountId] = useState(null);
+
+  // Modal tampilkan email & password akun orang tua yang baru dibuat
+  const [createdAkun, setCreatedAkun] = useState(null);
 
   const [formData, setFormData] = useState({
     nama_ibu: '',
@@ -38,8 +43,12 @@ const OrangTuaList = () => {
     no_hp: '',
     alamat: '',
     pekerjaan: '',
-    wilayah_posyandu_id: ''
+    wilayah_posyandu_id: '',
+    email_akun: '',
+    password_akun: ''
   });
+
+  const canManage = role === 'admin' || role === 'petugas_gizi';
 
   const fetchDependencies = async () => {
     try {
@@ -88,17 +97,41 @@ const OrangTuaList = () => {
           fetchOrangTua();
         }
       } else {
-        const res = await api.post('/orang-tua', formData);
+        const res = await api.post('/orang-tua', {
+          ...formData,
+          buat_akun: true
+        });
         if (res.data.success) {
-          toast.success('Data orang tua baru berhasil disimpan.');
+          toast.success(res.data.message || 'Data orang tua dan akun login berhasil dibuat.');
           setIsModalOpen(false);
           fetchOrangTua();
+          if (res.data.akun_login) {
+            setCreatedAkun(res.data.akun_login);
+          }
         }
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Gagal menyimpan data orang tua.');
     } finally {
       setModalLoading(false);
+    }
+  };
+
+  const handleGenerateAccount = async (ortuRow) => {
+    try {
+      setCreatingAccountId(ortuRow.id);
+      const res = await api.post(`/orang-tua/${ortuRow.id}/buat-akun`);
+      if (res.data.success) {
+        toast.success('Akun login orang tua berhasil dibuat.');
+        fetchOrangTua();
+        if (res.data.akun_login) {
+          setCreatedAkun(res.data.akun_login);
+        }
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Gagal membuat akun login orang tua.');
+    } finally {
+      setCreatingAccountId(null);
     }
   };
 
@@ -127,7 +160,9 @@ const OrangTuaList = () => {
       no_hp: '',
       alamat: '',
       pekerjaan: '',
-      wilayah_posyandu_id: posyanduList[0]?.id || ''
+      wilayah_posyandu_id: posyanduList[0]?.id || '',
+      email_akun: '',
+      password_akun: ''
     });
     setIsModalOpen(true);
   };
@@ -141,7 +176,9 @@ const OrangTuaList = () => {
       no_hp: o.no_hp || '',
       alamat: o.alamat || '',
       pekerjaan: o.pekerjaan || '',
-      wilayah_posyandu_id: o.wilayah_posyandu_id || ''
+      wilayah_posyandu_id: o.wilayah_posyandu_id || '',
+      email_akun: o.akunUser?.email || '',
+      password_akun: ''
     });
     setIsModalOpen(true);
   };
@@ -168,6 +205,33 @@ const OrangTuaList = () => {
           <span className="text-[11px] text-slate-500 truncate block max-w-xs">{r.alamat || '-'}</span>
         </div>
       )
+    },
+    {
+      header: 'Akun Login',
+      render: (r) =>
+        r.akunUser ? (
+          <div>
+            <span className="text-xs font-semibold text-teal-800 flex items-center gap-1">
+              <Mail className="w-3 h-3 text-teal-600 shrink-0" />
+              <span className="truncate max-w-[170px]">{r.akunUser.email}</span>
+            </span>
+            <span className="text-[11px] text-slate-500 font-mono block">
+              @{r.akunUser.username}
+            </span>
+          </div>
+        ) : canManage ? (
+          <Button
+            variant="outline"
+            size="sm"
+            icon={KeyRound}
+            loading={creatingAccountId === r.id}
+            onClick={() => handleGenerateAccount(r)}
+          >
+            Buat Akun
+          </Button>
+        ) : (
+          <span className="text-xs text-slate-400 italic">Belum ada akun</span>
+        )
     },
     {
       header: 'Posyandu',
@@ -201,14 +265,15 @@ const OrangTuaList = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          {role === 'admin' || role === 'petugas_gizi' ? (
+          {canManage ? (
             <>
-              <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>
+              <Button variant="ghost" size="sm" onClick={() => openEdit(r)} title="Edit Orang Tua">
                 <Edit className="w-3.5 h-3.5 text-blue-600" />
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
+                title="Hapus Orang Tua"
                 onClick={() => {
                   setSelectedOrtu(r);
                   setIsDeleteOpen(true);
@@ -233,12 +298,12 @@ const OrangTuaList = () => {
             <UserCheck className="w-5 h-5 text-teal-600" /> Data Orang Tua / Wali
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Daftar orang tua dan keluarga balita terdaftar di Posyandu Puskesmas Kebun Kopi
+            Daftar orang tua beserta akun login otomatis untuk memantau gizi satu atau beberapa balita
           </p>
         </div>
-        {(role === 'admin' || role === 'petugas_gizi') && (
+        {canManage && (
           <Button variant="primary" icon={Plus} onClick={openAdd}>
-            Tambah Orang Tua
+            Tambah Orang Tua & Akun
           </Button>
         )}
       </div>
@@ -289,8 +354,13 @@ const OrangTuaList = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={selectedOrtu ? 'Ubah Data Orang Tua' : 'Tambah Orang Tua Baru'}
-        subtitle="Identitas orang tua dan domisili balita"
+        title={selectedOrtu ? 'Ubah Data Orang Tua' : 'Tambah Orang Tua & Buat Akun Login'}
+        subtitle={
+          selectedOrtu
+            ? 'Perbarui identitas orang tua dan domisili balita'
+            : 'Akun login orang tua akan dibuat otomatis begitu data disimpan'
+        }
+        maxWidth="max-w-xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -298,14 +368,14 @@ const OrangTuaList = () => {
               label="Nama Ibu"
               value={formData.nama_ibu}
               onChange={(e) => setFormData({ ...formData, nama_ibu: e.target.value })}
-              placeholder="Ibu Siti"
+              placeholder="Contoh: Siti Aminah"
               required
             />
             <Input
               label="Nama Ayah"
               value={formData.nama_ayah}
               onChange={(e) => setFormData({ ...formData, nama_ayah: e.target.value })}
-              placeholder="Bapak Ahmad"
+              placeholder="Contoh: Ahmad Fauzi"
             />
           </div>
 
@@ -349,20 +419,58 @@ const OrangTuaList = () => {
               value={formData.alamat}
               onChange={(e) => setFormData({ ...formData, alamat: e.target.value })}
               placeholder="RT 04 Kelurahan Thehok"
-              className="w-full bg-white border border-slate-300 text-slate-900 text-sm rounded-xl p-3 focus:border-brand-600 focus:outline-none"
+              className="w-full bg-white border border-slate-300 text-slate-900 text-sm rounded-xl p-3 focus:border-teal-600 focus:outline-none"
             />
           </div>
+
+          {/* Kredensial Akun Login Orang Tua saat tambah baru */}
+          {!selectedOrtu && (
+            <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-3">
+              <div>
+                <p className="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+                  <KeyRound className="w-4 h-4 text-teal-700" />
+                  Akun Login Orang Tua (Otomatis Dibuat)
+                </p>
+                <p className="text-[11px] text-teal-800 mt-0.5">
+                  Kosongkan kolom di bawah jika ingin sistem membuatkan email dan password otomatis. Email & password langsung tampil setelah disimpan.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Input
+                  label="Email Login (Opsional)"
+                  type="email"
+                  value={formData.email_akun}
+                  onChange={(e) => setFormData({ ...formData, email_akun: e.target.value })}
+                  placeholder="Otomatis jika kosong"
+                />
+                <Input
+                  label="Password Login (Opsional)"
+                  type="text"
+                  value={formData.password_akun}
+                  onChange={(e) => setFormData({ ...formData, password_akun: e.target.value })}
+                  placeholder="Min. 6 karakter / otomatis"
+                />
+              </div>
+            </div>
+          )}
 
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
               Batal
             </Button>
             <Button type="submit" variant="primary" loading={modalLoading}>
-              {selectedOrtu ? 'Perbarui Data' : 'Simpan Data'}
+              {selectedOrtu ? 'Perbarui Data' : 'Simpan & Buat Akun'}
             </Button>
           </div>
         </form>
       </Modal>
+
+      {/* Modal Tampil Kredensial Akun Orang Tua */}
+      <ParentAccountModal
+        isOpen={Boolean(createdAkun)}
+        onClose={() => setCreatedAkun(null)}
+        akun={createdAkun}
+      />
 
       {/* Confirm Delete */}
       <ConfirmDialog
@@ -371,11 +479,10 @@ const OrangTuaList = () => {
         onConfirm={handleDelete}
         loading={modalLoading}
         title="Hapus Data Orang Tua"
-        message={`Apakah Anda yakin ingin menghapus data orang tua Ibu ${selectedOrtu?.nama_ibu}? Pastikan tidak ada balita yang masih terhubung.`}
+        message={`Apakah Anda yakin ingin menghapus data Ibu ${selectedOrtu?.nama_ibu}?`}
       />
     </div>
   );
 };
 
 export default OrangTuaList;
-

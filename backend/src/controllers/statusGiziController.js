@@ -19,6 +19,10 @@ class StatusGiziController {
       const offset = (parseInt(page, 10) - 1) * parseInt(limit, 10);
 
       const balitaWhere = { status_aktif: true };
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        balitaWhere.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
       if (search) {
         balitaWhere[Op.or] = [
           { nama: { [Op.like]: `%${search}%` } },
@@ -123,6 +127,10 @@ class StatusGiziController {
     try {
       const { posyandu_id = '' } = req.query;
       const where = { status_aktif: true };
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        where.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
       if (posyandu_id) where.wilayah_posyandu_id = posyandu_id;
 
       const balitas = await Balita.findAll({

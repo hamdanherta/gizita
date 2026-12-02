@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
-const { OrangTua, Balita, WilayahPosyandu } = require('../models');
+const { OrangTua, Balita, WilayahPosyandu, User } = require('../models');
+const { createParentUserAccount } = require('../services/parentAccountService');
 const { logActivity } = require('../middlewares/activityLogger');
 
 class OrangTuaController {
@@ -24,7 +25,8 @@ class OrangTuaController {
         where,
         include: [
           { model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] },
-          { model: Balita, as: 'anak', attributes: ['id', 'nama', 'jenis_kelamin', 'tanggal_lahir'] }
+          { model: Balita, as: 'anak', attributes: ['id', 'nama', 'jenis_kelamin', 'tanggal_lahir'] },
+          { model: User, as: 'akunUser', attributes: ['id', 'nama', 'username', 'email', 'status_aktif'] }
         ],
         order: [['created_at', 'DESC']],
         limit: parseInt(limit, 10),
@@ -48,10 +50,36 @@ class OrangTuaController {
 
   static async createOrangTua(req, res, next) {
     try {
-      const { nama_ibu, nama_ayah, nik, no_hp, alamat, pekerjaan, wilayah_posyandu_id } = req.body;
+      const {
+        nama_ibu,
+        nama_ayah,
+        nik,
+        no_hp,
+        alamat,
+        pekerjaan,
+        wilayah_posyandu_id,
+        email_akun = '',
+        password_akun = '',
+        buat_akun = true
+      } = req.body;
 
       if (!nama_ibu) {
         return res.status(400).json({ success: false, message: 'Nama ibu wajib diisi.' });
+      }
+
+      let userId = null;
+      let akunLogin = null;
+
+      if (buat_akun !== false) {
+        const created = await createParentUserAccount({
+          nama_ibu,
+          no_hp,
+          email_akun,
+          password_akun,
+          puskesmas_id: req.user?.puskesmas_id || null
+        });
+        userId = created.user.id;
+        akunLogin = created.credentials;
       }
 
       const ortu = await OrangTua.create({
@@ -61,15 +89,73 @@ class OrangTuaController {
         no_hp,
         alamat,
         pekerjaan,
-        wilayah_posyandu_id: wilayah_posyandu_id || null
+        wilayah_posyandu_id: wilayah_posyandu_id || null,
+        user_id: userId
       });
 
-      await logActivity(req, 'TAMBAH_ORANG_TUA', 'ORANG_TUA', `Menambahkan data orang tua: Ibu ${ortu.nama_ibu}.`);
+      await logActivity(
+        req,
+        'TAMBAH_ORANG_TUA',
+        'ORANG_TUA',
+        `Menambahkan data orang tua: Ibu ${ortu.nama_ibu}${akunLogin ? ` beserta akun login (${akunLogin.email})` : ''}.`
+      );
 
       return res.status(201).json({
         success: true,
-        message: 'Data orang tua berhasil ditambahkan.',
-        data: ortu
+        message: akunLogin
+          ? 'Data orang tua dan akun login berhasil dibuat.'
+          : 'Data orang tua berhasil ditambahkan.',
+        data: ortu,
+        akun_login: akunLogin
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async createAccountForExisting(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { email_akun = '', password_akun = '' } = req.body || {};
+
+      const ortu = await OrangTua.findByPk(id, {
+        include: [{ model: User, as: 'akunUser', attributes: ['id', 'username', 'email'] }]
+      });
+
+      if (!ortu) {
+        return res.status(404).json({ success: false, message: 'Data orang tua tidak ditemukan.' });
+      }
+
+      if (ortu.user_id && ortu.akunUser) {
+        return res.status(400).json({
+          success: false,
+          message: `Orang tua ini sudah memiliki akun login (${ortu.akunUser.email}).`
+        });
+      }
+
+      const created = await createParentUserAccount({
+        nama_ibu: ortu.nama_ibu,
+        no_hp: ortu.no_hp,
+        email_akun,
+        password_akun,
+        puskesmas_id: req.user?.puskesmas_id || null
+      });
+
+      ortu.user_id = created.user.id;
+      await ortu.save();
+
+      await logActivity(
+        req,
+        'BUAT_AKUN_ORANG_TUA',
+        'ORANG_TUA',
+        `Membuat akun login untuk Ibu ${ortu.nama_ibu} (${created.credentials.email}).`
+      );
+
+      return res.status(201).json({
+        success: true,
+        message: 'Akun login orang tua berhasil dibuat.',
+        data: ortu,
+        akun_login: created.credentials
       });
     } catch (err) {
       next(err);
@@ -137,4 +223,3 @@ class OrangTuaController {
 }
 
 module.exports = OrangTuaController;
-

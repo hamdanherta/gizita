@@ -34,6 +34,11 @@ const OrangTua = sequelize.define('orang_tua', {
   wilayah_posyandu_id: {
     type: DataTypes.INTEGER,
     allowNull: true
+  },
+  user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    unique: true
   }
 });
 

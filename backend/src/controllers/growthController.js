@@ -1,5 +1,5 @@
 const whoStandards = require('who-growth-standards');
-const { Balita, Pengukuran, StatusGizi, WilayahPosyandu } = require('../models');
+const { Balita, Pengukuran, StatusGizi, WilayahPosyandu, OrangTua } = require('../models');
 
 class GrowthController {
   static async getKmsChartData(req, res, next) {
@@ -21,6 +21,16 @@ class GrowthController {
 
       if (!balita) {
         return res.status(404).json({ success: false, message: 'Balita tidak ditemukan.' });
+      }
+
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        if (!myOrtu || balita.orang_tua_id !== myOrtu.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Anda hanya dapat melihat grafik KMS balita milik akun Anda.'
+          });
+        }
       }
 
       const sex = balita.jenis_kelamin === 'L' ? 'male' : 'female';

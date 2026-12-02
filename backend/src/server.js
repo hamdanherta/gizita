@@ -1,5 +1,5 @@
 const app = require('./app');
-const { sequelize, Puskesmas, WilayahPosyandu, PengaturanSistem, WhoLms, User } = require('./models');
+const { sequelize, Puskesmas, WilayahPosyandu, PengaturanSistem, WhoLms, User, OrangTua } = require('./models');
 const CronService = require('./services/cronService');
 const whoStandards = require('who-growth-standards');
 const mysql = require('mysql2/promise');
@@ -37,6 +37,16 @@ async function ensureDatabaseAndSchema() {
     await sequelize.query("ALTER TABLE `users` MODIFY COLUMN `role` ENUM('admin', 'petugas_gizi', 'dokter', 'orang_tua') NOT NULL DEFAULT 'petugas_gizi'");
   } catch (err) {
     console.warn('⚠️ Catatan migrasi kolom role:', err.message);
+  }
+  // Pastikan kolom user_id pada tabel orang_tua tersedia untuk relasi 1 akun orang tua -> banyak anak
+  try {
+    const [cols] = await sequelize.query("SHOW COLUMNS FROM `orang_tua` LIKE 'user_id'");
+    if (!cols || cols.length === 0) {
+      await sequelize.query('ALTER TABLE `orang_tua` ADD COLUMN `user_id` INTEGER NULL UNIQUE');
+      await sequelize.query('ALTER TABLE `orang_tua` ADD CONSTRAINT `fk_orang_tua_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL ON UPDATE CASCADE');
+    }
+  } catch (err) {
+    console.warn('⚠️ Catatan migrasi kolom orang_tua.user_id:', err.message);
   }
   console.log('✅ Skema tabel database (19 tabel) siap dan sinkron!');
 
@@ -128,6 +138,24 @@ async function ensureDatabaseAndSchema() {
     }
     if (createdDemo > 0) {
       console.log(`✅ ${createdDemo} akun demo awal berhasil dibuat otomatis.`);
+    }
+
+    // Pastikan akun demo ortugizi terhubung ke 1 profil OrangTua agar siap ditautkan dengan anak
+    const demoOrtuUser = await User.findOne({ where: { username: 'ortugizi' } });
+    if (demoOrtuUser) {
+      const existingOrtuProfile = await OrangTua.findOne({ where: { user_id: demoOrtuUser.id } });
+      if (!existingOrtuProfile) {
+        const defaultPos = await WilayahPosyandu.findOne();
+        await OrangTua.create({
+          nama_ibu: 'Ani Wulandari',
+          nama_ayah: 'Budi Santoso',
+          no_hp: '084444444444',
+          alamat: 'RT 04 Kelurahan Thehok, Kota Jambi',
+          pekerjaan: 'Ibu Rumah Tangga',
+          wilayah_posyandu_id: defaultPos ? defaultPos.id : null,
+          user_id: demoOrtuUser.id
+        });
+      }
     }
 
     const whoCount = await WhoLms.count();

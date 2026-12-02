@@ -70,6 +70,7 @@ router.delete('/posyandu/:id', verifyToken, requireRoles('admin'), PosyanduContr
 // ==========================================
 router.get('/orang-tua', verifyToken, OrangTuaController.listOrangTua);
 router.post('/orang-tua', verifyToken, requireRoles('admin', 'petugas_gizi'), OrangTuaController.createOrangTua);
+router.post('/orang-tua/:id/buat-akun', verifyToken, requireRoles('admin', 'petugas_gizi'), OrangTuaController.createAccountForExisting);
 router.put('/orang-tua/:id', verifyToken, requireRoles('admin', 'petugas_gizi'), OrangTuaController.updateOrangTua);
 router.delete('/orang-tua/:id', verifyToken, requireRoles('admin', 'petugas_gizi'), OrangTuaController.deleteOrangTua);
 

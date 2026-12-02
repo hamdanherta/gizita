@@ -12,6 +12,7 @@ const {
   MenuMakanan
 } = require('../models');
 const { logActivity } = require('../middlewares/activityLogger');
+const { createParentUserAccount } = require('../services/parentAccountService');
 
 class BalitaController {
   static async listBalita(req, res, next) {
@@ -28,6 +29,12 @@ class BalitaController {
 
       const offset = (parseInt(page, 10) - 1) * parseInt(limit, 10);
       const where = {};
+
+      // Jika login sebagai orang tua, tampilkan hanya balita milik orang tua tersebut
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        where.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
 
       if (search) {
         where[Op.or] = [
@@ -178,6 +185,16 @@ class BalitaController {
         return res.status(404).json({ success: false, message: 'Data balita tidak ditemukan.' });
       }
 
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        if (!myOrtu || balita.orang_tua_id !== myOrtu.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Anda hanya dapat melihat detail balita yang terhubung dengan akun Anda.'
+          });
+        }
+      }
+
       // Hitung umur bulan saat ini
       const birth = new Date(balita.tanggal_lahir);
       const now = new Date();
@@ -207,7 +224,9 @@ class BalitaController {
         panjang_lahir,
         anak_ke,
         orang_tua_id,
-        wilayah_posyandu_id
+        wilayah_posyandu_id,
+        orang_tua_baru = null,
+        buat_akun_jika_belum = true
       } = req.body;
 
       if (!nama || !jenis_kelamin || !tanggal_lahir || !wilayah_posyandu_id) {
@@ -224,6 +243,47 @@ class BalitaController {
         }
       }
 
+      let resolvedOrangTuaId = orang_tua_id || null;
+      let akunLogin = null;
+      let createdOrtu = null;
+
+      // Mode 1: Daftar orang tua baru sekaligus buat akun login orang tua
+      if (orang_tua_baru && orang_tua_baru.nama_ibu) {
+        const created = await createParentUserAccount({
+          nama_ibu: orang_tua_baru.nama_ibu,
+          no_hp: orang_tua_baru.no_hp || null,
+          email_akun: orang_tua_baru.email_akun || '',
+          password_akun: orang_tua_baru.password_akun || '',
+          puskesmas_id: req.user?.puskesmas_id || null
+        });
+        akunLogin = created.credentials;
+
+        createdOrtu = await OrangTua.create({
+          nama_ibu: orang_tua_baru.nama_ibu,
+          nama_ayah: orang_tua_baru.nama_ayah || null,
+          nik: orang_tua_baru.nik || null,
+          no_hp: orang_tua_baru.no_hp || null,
+          alamat: orang_tua_baru.alamat || null,
+          pekerjaan: orang_tua_baru.pekerjaan || null,
+          wilayah_posyandu_id: orang_tua_baru.wilayah_posyandu_id || wilayah_posyandu_id,
+          user_id: created.user.id
+        });
+        resolvedOrangTuaId = createdOrtu.id;
+      } else if (resolvedOrangTuaId && buat_akun_jika_belum) {
+        // Mode 2: Pilih orang tua terdaftar; jika belum punya akun login, buatkan otomatis
+        const existingOrtu = await OrangTua.findByPk(resolvedOrangTuaId);
+        if (existingOrtu && !existingOrtu.user_id) {
+          const created = await createParentUserAccount({
+            nama_ibu: existingOrtu.nama_ibu,
+            no_hp: existingOrtu.no_hp || null,
+            puskesmas_id: req.user?.puskesmas_id || null
+          });
+          existingOrtu.user_id = created.user.id;
+          await existingOrtu.save();
+          akunLogin = created.credentials;
+        }
+      }
+
       const balita = await Balita.create({
         nama,
         nik,
@@ -232,17 +292,26 @@ class BalitaController {
         berat_lahir: berat_lahir || null,
         panjang_lahir: panjang_lahir || null,
         anak_ke: anak_ke || 1,
-        orang_tua_id: orang_tua_id || null,
+        orang_tua_id: resolvedOrangTuaId,
         wilayah_posyandu_id,
         status_aktif: true
       });
 
-      await logActivity(req, 'TAMBAH_BALITA', 'BALITA', `Menambahkan data balita: ${balita.nama}.`);
+      await logActivity(
+        req,
+        'TAMBAH_BALITA',
+        'BALITA',
+        `Menambahkan data balita: ${balita.nama}${akunLogin ? ` beserta akun login orang tua (${akunLogin.email})` : ''}.`
+      );
 
       return res.status(201).json({
         success: true,
-        message: 'Data balita berhasil ditambahkan.',
-        data: balita
+        message: akunLogin
+          ? 'Data balita, orang tua, dan akun login berhasil dibuat.'
+          : 'Data balita berhasil ditambahkan.',
+        data: balita,
+        orang_tua: createdOrtu,
+        akun_login: akunLogin
       });
     } catch (err) {
       next(err);
