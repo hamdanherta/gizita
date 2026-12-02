@@ -23,7 +23,7 @@ class PengukuranController {
         jenisKelamin: balita.jenis_kelamin,
         beratBadan: parseFloat(berat_badan),
         tinggiBadan: parseFloat(tinggi_badan),
-        caraUkur
+        caraUkur: cara_ukur
       });
 
       return res.json({
@@ -72,7 +72,7 @@ class PengukuranController {
         jenisKelamin: balita.jenis_kelamin,
         beratBadan: parseFloat(berat_badan),
         tinggiBadan: parseFloat(tinggi_badan),
-        caraUkur
+        caraUkur: cara_ukur
       });
 
       // Simpan Pengukuran
