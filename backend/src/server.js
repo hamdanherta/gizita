@@ -15,19 +15,34 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 async function ensureDatabaseAndSchema() {
-  const dbName = process.env.DB_NAME || 'gizita_db';
-  const host = process.env.DB_HOST || '127.0.0.1';
-  const port = parseInt(process.env.DB_PORT || '3306', 10);
-  const user = process.env.DB_USER || 'root';
-  const password = process.env.DB_PASS || '';
+  const connectionUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
+  const dbName = process.env.DB_NAME || process.env.MYSQLDATABASE || 'gizita_db';
+  const host = process.env.DB_HOST || process.env.MYSQLHOST || '127.0.0.1';
+  const port = parseInt(process.env.DB_PORT || process.env.MYSQLPORT || '3306', 10);
+  const user = process.env.DB_USER || process.env.MYSQLUSER || 'root';
+  const password = process.env.DB_PASS ?? process.env.MYSQLPASSWORD ?? '';
 
-  // 1. Buat database gizita_db jika belum ada di MySQL
-  try {
-    const rawConn = await mysql.createConnection({ host, port, user, password });
-    await rawConn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
-    await rawConn.end();
-  } catch (err) {
-    console.warn('⚠️ Peringatan koneksi awal database:', err.message);
+  // 1. Buat database jika belum ada di MySQL (lewati jika pakai managed MYSQL_URL)
+  if (!connectionUrl) {
+    try {
+      const rawConn = await mysql.createConnection({ host, port, user, password });
+      await rawConn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
+      await rawConn.end();
+    } catch (err) {
+      console.warn('⚠️ Peringatan koneksi awal database:', err.message);
+    }
+  }
+
+  // Tunggu database siap (berguna saat MySQL container baru boot di cloud/Railway)
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      await sequelize.authenticate();
+      break;
+    } catch (err) {
+      if (attempt === 5) throw err;
+      console.warn(`⏳ Menunggu MySQL siap (percobaan ${attempt}/5): ${err.message}`);
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
   }
 
   // 2. Buat seluruh tabel otomatis jika belum ada di database
@@ -212,8 +227,8 @@ async function startServer() {
     // Mulai Scheduler Cron Job
     CronService.startScheduler();
 
-    app.listen(PORT, () => {
-      console.log(`🚀 Gizita Backend API berjalan di http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 Gizita Backend API berjalan di port ${PORT}`);
       console.log(`🩺 Mode: ${process.env.NODE_ENV || 'development'}`);
     });
   } catch (err) {

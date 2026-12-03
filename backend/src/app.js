@@ -10,14 +10,19 @@ const apiRoutes = require('./routes');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security Middlewares
 app.use(helmet({
   crossOriginResourcePolicy: false,
 }));
 
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+  : true;
+
 app.use(cors({
-  origin: '*', // Dapat disesuaikan ke ['http://localhost:3000', 'http://127.0.0.1:3000']
+  origin: allowedOrigins,
   credentials: true
 }));
 
