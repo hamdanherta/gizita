@@ -10,6 +10,9 @@ class OrangTuaController {
       const offset = (parseInt(page, 10) - 1) * parseInt(limit, 10);
 
       const where = {};
+      if (req.user?.role === 'orang_tua') {
+        where.user_id = req.user.id;
+      }
       if (search) {
         where[Op.or] = [
           { nama_ibu: { [Op.like]: `%${search}%` } },

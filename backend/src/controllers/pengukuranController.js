@@ -139,6 +139,19 @@ class PengukuranController {
   static async listByBalita(req, res, next) {
     try {
       const { balitaId } = req.params;
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        const targetBalita = await Balita.findByPk(balitaId, { attributes: ['id', 'orang_tua_id'] });
+        if (!targetBalita) {
+          return res.status(404).json({ success: false, message: 'Balita tidak ditemukan.' });
+        }
+        if (!myOrtu || targetBalita.orang_tua_id !== myOrtu.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Anda hanya dapat melihat riwayat pengukuran balita milik akun Anda.'
+          });
+        }
+      }
       const list = await Pengukuran.findAll({
         where: { balita_id: balitaId },
         include: [

@@ -349,7 +349,9 @@ const BalitaDetail = () => {
               <span className="text-slate-400 block text-[10px] uppercase font-bold">Orang Tua / Ibu</span>
               <span className="font-semibold text-slate-800 flex items-center gap-1 mt-0.5">
                 <User className="w-3.5 h-3.5 text-teal-600" />
-                Ibu {balita.orangTua?.nama_ibu || '-'}
+                {balita.orangTua?.nama_ibu
+                  ? (/^ibu\s+/i.test(balita.orangTua.nama_ibu) ? balita.orangTua.nama_ibu : `Ibu ${balita.orangTua.nama_ibu}`)
+                  : '-'}
               </span>
             </div>
 

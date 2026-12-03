@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { JadwalPosyandu, KunjunganPosyandu, WilayahPosyandu, Balita, Pengukuran, StatusGizi } = require('../models');
+const { JadwalPosyandu, KunjunganPosyandu, WilayahPosyandu, Balita, Pengukuran, StatusGizi, OrangTua } = require('../models');
 const NotificationService = require('../services/notificationService');
 const { logActivity } = require('../middlewares/activityLogger');
 
@@ -69,10 +69,21 @@ class JadwalPosyanduController {
         return res.status(404).json({ success: false, message: 'Jadwal posyandu tidak ditemukan.' });
       }
 
+      let responseData = jadwal;
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        const json = jadwal.toJSON();
+        const myBalitaIds = myOrtu
+          ? (await Balita.findAll({ where: { orang_tua_id: myOrtu.id }, attributes: ['id'] })).map(b => b.id)
+          : [];
+        json.kunjunganList = (json.kunjunganList || []).filter(k => myBalitaIds.includes(k.balita_id));
+        responseData = json;
+      }
+
       return res.json({
         success: true,
         message: 'Detail jadwal posyandu berhasil diambil.',
-        data: jadwal
+        data: responseData
       });
     } catch (err) {
       next(err);

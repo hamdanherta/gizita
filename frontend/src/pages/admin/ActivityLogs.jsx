@@ -45,18 +45,24 @@ const ActivityLogs = () => {
     {
       header: 'Waktu (WIB)',
       width: '180px',
-      render: (r) => (
-        <span className="text-xs text-slate-500 font-mono">
-          {new Date(r.created_at).toLocaleDateString('id-ID', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-          })}
-        </span>
-      )
+      render: (r) => {
+        const raw = r.createdAt || r.created_at;
+        const d = raw ? new Date(raw) : null;
+        return (
+          <span className="text-xs text-slate-500 font-mono">
+            {d && !Number.isNaN(d.getTime())
+              ? d.toLocaleDateString('id-ID', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit'
+                })
+              : '-'}
+          </span>
+        );
+      }
     },
     {
       header: 'Pengguna',

@@ -188,7 +188,9 @@ const OrangTuaList = () => {
       header: 'Nama Orang Tua',
       render: (r) => (
         <div>
-          <span className="font-bold text-slate-900 block">Ibu {r.nama_ibu}</span>
+          <span className="font-bold text-slate-900 block">
+            {/^ibu\s+/i.test(r.nama_ibu || '') ? r.nama_ibu : `Ibu ${r.nama_ibu}`}
+          </span>
           <span className="text-xs text-slate-500">
             Ayah: {r.nama_ayah || '-'} • NIK: {r.nik || '-'}
           </span>

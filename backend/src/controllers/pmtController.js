@@ -192,15 +192,21 @@ class PmtController {
       const where = {};
       if (balita_id) where.balita_id = balita_id;
 
+      const balitaWhere = {};
+      if (posyandu_id) {
+        balitaWhere.wilayah_posyandu_id = posyandu_id;
+      }
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        balitaWhere.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
+
       const balitaInclude = {
         model: Balita,
         as: 'balita',
-        attributes: ['id', 'nama', 'wilayah_posyandu_id']
+        attributes: ['id', 'nama', 'wilayah_posyandu_id', 'orang_tua_id'],
+        ...(Object.keys(balitaWhere).length > 0 ? { where: balitaWhere } : {})
       };
-
-      if (posyandu_id) {
-        balitaInclude.where = { wilayah_posyandu_id: posyandu_id };
-      }
 
       const records = await KonsumsiPmt.findAll({
         where,

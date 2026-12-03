@@ -86,7 +86,7 @@ router.delete('/balita/:id', verifyToken, requireRoles('admin', 'petugas_gizi'),
 // ==========================================
 // 8. PENGUKURAN & STATUS GIZI
 // ==========================================
-router.post('/pengukuran/preview', verifyToken, PengukuranController.previewCalculation);
+router.post('/pengukuran/preview', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), PengukuranController.previewCalculation);
 router.post('/pengukuran', verifyToken, requireRoles('admin', 'petugas_gizi'), PengukuranController.createPengukuran);
 router.get('/pengukuran/balita/:balitaId', verifyToken, PengukuranController.listByBalita);
 router.put('/pengukuran/:id', verifyToken, requireRoles('admin', 'petugas_gizi'), PengukuranController.updatePengukuran);
@@ -162,9 +162,9 @@ router.get('/logs', verifyToken, requireRoles('admin'), LogAktivitasController.l
 // ==========================================
 // 16. LAPORAN & CETAK
 // ==========================================
-router.get('/laporan/preview', verifyToken, LaporanController.preview);
-router.get('/laporan/export-excel', verifyToken, LaporanController.exportExcel);
-router.get('/laporan/export-pdf', verifyToken, LaporanController.exportPdf);
+router.get('/laporan/preview', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), LaporanController.preview);
+router.get('/laporan/export-excel', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), LaporanController.exportExcel);
+router.get('/laporan/export-pdf', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), LaporanController.exportPdf);
 
 module.exports = router;
 

@@ -286,9 +286,8 @@ const UserManagement = () => {
               setRoleFilter(e.target.value);
               setPage(1);
             }}
-            placeholder="Semua Peran (Role)"
+            placeholder="Semua Peran"
             options={[
-              { value: '', label: 'Semua Peran' },
               { value: 'admin', label: 'Administrator' },
               { value: 'petugas_gizi', label: 'Petugas Gizi' },
               { value: 'dokter', label: 'Dokter' },

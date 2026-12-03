@@ -163,12 +163,18 @@ const Topbar = ({ onOpenSidebar }) => {
                       </div>
                       <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">{n.pesan}</p>
                       <span className="text-[10px] text-slate-400 mt-1.5 block">
-                        {new Date(n.created_at).toLocaleDateString('id-ID', {
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
+                        {(() => {
+                          const raw = n.createdAt || n.created_at;
+                          const d = raw ? new Date(raw) : null;
+                          return d && !Number.isNaN(d.getTime())
+                            ? d.toLocaleDateString('id-ID', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })
+                            : '-';
+                        })()}
                       </span>
                     </div>
                   ))

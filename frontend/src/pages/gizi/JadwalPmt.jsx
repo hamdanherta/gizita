@@ -227,7 +227,7 @@ const JadwalPmt = () => {
         if (!k) return <span className="text-xs text-slate-400 italic">Belum dicatat</span>;
         return (
           <div>
-            <Badge status={k.porsi_dihabiskan}>Habis: {k.porsi_dihabiskan.toUpperCase()}</Badge>
+            <Badge status={k.porsi_dihabiskan}>Porsi: {k.porsi_dihabiskan.toUpperCase()}</Badge>
             {k.catatan && <span className="block text-[10px] text-slate-500 mt-0.5 truncate max-w-xs">{k.catatan}</span>}
           </div>
         );

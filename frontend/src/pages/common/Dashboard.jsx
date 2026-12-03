@@ -106,7 +106,7 @@ const Dashboard = () => {
         <StatCard
           title={role === 'orang_tua' ? 'Anak Balita Saya' : 'Total Balita'}
           value={ringkasan?.totalBalita || 0}
-          subtitle={role === 'orang_tua' ? 'Terhubung dengan akun Anda' : 'Terdaftar di 4 Posyandu'}
+          subtitle={role === 'orang_tua' ? 'Terhubung dengan akun Anda' : `Terdaftar di ${ringkasan?.totalPosyandu || 0} Posyandu`}
           icon={Baby}
           color="brand"
         />
@@ -159,34 +159,34 @@ const Dashboard = () => {
                 Alhamdulillah, tidak ada balita dengan status gizi kritis.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto -mx-2 px-2">
+                <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-100 text-slate-400 font-semibold uppercase">
-                      <th className="pb-2.5">Nama Balita</th>
-                      <th className="pb-2.5">Posyandu</th>
-                      <th className="pb-2.5">BB / TB</th>
-                      <th className="pb-2.5">Status Gizi</th>
-                      <th className="pb-2.5 text-right">Aksi</th>
+                      <th className="pb-2.5 pr-3 whitespace-nowrap">Nama Balita</th>
+                      <th className="pb-2.5 px-3 whitespace-nowrap">Posyandu</th>
+                      <th className="pb-2.5 px-3 whitespace-nowrap">BB / TB</th>
+                      <th className="pb-2.5 px-3 whitespace-nowrap">Status Gizi</th>
+                      <th className="pb-2.5 pl-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {balitaPerluPerhatian.slice(0, 5).map((b) => (
                       <tr key={b.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3 font-semibold text-slate-800">
+                        <td className="py-3 pr-3 font-semibold text-slate-800 whitespace-nowrap">
                           {b.nama}
                           <span className="block text-[10px] text-slate-400 font-normal">
                             {b.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'}, {b.umur_bulan} bln
                           </span>
                         </td>
-                        <td className="py-3 text-slate-600">{b.posyandu}</td>
-                        <td className="py-3 text-slate-700 font-medium">
+                        <td className="py-3 px-3 text-slate-600 whitespace-nowrap">{b.posyandu}</td>
+                        <td className="py-3 px-3 text-slate-700 font-medium whitespace-nowrap">
                           {b.berat_badan} kg / {b.tinggi_badan} cm
                         </td>
-                        <td className="py-3">
+                        <td className="py-3 px-3 whitespace-nowrap">
                           <Badge status={b.status_final}>{b.status_final}</Badge>
                         </td>
-                        <td className="py-3 text-right">
+                        <td className="py-3 pl-3 text-right whitespace-nowrap">
                           <Link
                             to={`/balita/${b.id}`}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 text-teal-700 hover:bg-teal-50 font-medium transition-colors text-xs"
@@ -222,7 +222,13 @@ const Dashboard = () => {
                         <span className="text-slate-600">{log.detail}</span>
                       </div>
                       <span className="text-[10px] text-slate-400 whitespace-nowrap ml-4">
-                        {new Date(log.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                        {(() => {
+                          const raw = log.createdAt || log.created_at;
+                          const d = raw ? new Date(raw) : null;
+                          return d && !Number.isNaN(d.getTime())
+                            ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                            : '-';
+                        })()}
                       </span>
                     </div>
                   ))

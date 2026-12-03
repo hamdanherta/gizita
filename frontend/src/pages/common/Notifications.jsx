@@ -128,13 +128,19 @@ const Notifications = () => {
                     {item.judul}
                   </h4>
                   <span className="text-[11px] text-slate-400 whitespace-nowrap">
-                    {new Date(item.created_at).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
+                    {(() => {
+                      const raw = item.createdAt || item.created_at;
+                      const d = raw ? new Date(raw) : null;
+                      return d && !Number.isNaN(d.getTime())
+                        ? d.toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })
+                        : '-';
+                    })()}
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">{item.pesan}</p>
