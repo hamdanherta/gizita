@@ -57,12 +57,23 @@ const Laporan = () => {
     handlePreview();
   }, [jenisLaporan, posyanduId]);
 
-  const handleExportPdf = () => {
+  const handleExportPdf = async () => {
     try {
       setExportingPdf(true);
-      const url = `/api/laporan/export-pdf?jenis=${jenisLaporan}&posyandu_id=${posyanduId}&tgl_mulai=${tglMulai}&tgl_selesai=${tglSelesai}`;
-      window.open(url, '_blank');
-      toast.success('Laporan PDF berhasil dibuka / diunduh.');
+      const res = await api.get(
+        `/laporan/export-pdf?jenis=${jenisLaporan}&posyandu_id=${posyanduId}&tgl_mulai=${tglMulai}&tgl_selesai=${tglSelesai}`,
+        { responseType: 'blob' }
+      );
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Gizita-${jenisLaporan}-${Date.now()}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('Laporan PDF berhasil diunduh.');
     } catch {
       toast.error('Gagal mengekspor PDF.');
     } finally {

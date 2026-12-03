@@ -43,7 +43,7 @@ class NotificationService {
   }
 
   /**
-   * Kirim notifikasi peringatan status gizi ke semua dokter
+   * Kirim notifikasi peringatan status gizi ke semua dokter dan orang tua anak terkait
    */
   static async notifyNutritionAlert({ balita, statusFinal, pengukuranId }) {
     const judul = `Peringatan Status Gizi Balita: ${balita.nama}`;
@@ -55,10 +55,20 @@ class NotificationService {
       tipe: 'danger',
       referensiId: `balita-${balita.id}`
     });
+
+    if (balita.orangTua?.user_id) {
+      await this.notifyUser({
+        userId: balita.orangTua.user_id,
+        judul: `Pembaruan Status Gizi: ${balita.nama}`,
+        pesan: `Hasil penimbangan terbaru ${balita.nama} menunjukkan status "${statusFinal}". Silakan pantau arahan dokter dan jadwal PMT di aplikasi.`,
+        tipe: 'warning',
+        referensiId: `balita-${balita.id}`
+      });
+    }
   }
 
   /**
-   * Kirim notifikasi saat dokter memberikan rekomendasi medis gizi
+   * Kirim notifikasi saat dokter memberikan rekomendasi medis gizi (ke Petugas Gizi & Orang Tua anak)
    */
   static async notifyNewRecommendation({ balita, dokter, rekomendasiId }) {
     const judul = `Rekomendasi Medis untuk ${balita.nama}`;
@@ -70,6 +80,16 @@ class NotificationService {
       tipe: 'info',
       referensiId: `rekomendasi-${rekomendasiId}`
     });
+
+    if (balita.orangTua?.user_id) {
+      await this.notifyUser({
+        userId: balita.orangTua.user_id,
+        judul,
+        pesan: `${dokter.nama} memberikan rekomendasi medis gizi terbaru untuk anak Anda (${balita.nama}).`,
+        tipe: 'info',
+        referensiId: `rekomendasi-${rekomendasiId}`
+      });
+    }
   }
 
   /**

@@ -197,7 +197,7 @@ const IntervensiList = () => {
       align: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
-          {role === 'admin' || role === 'petugas_gizi' ? (
+          {role === 'admin' || role === 'petugas_gizi' || role === 'dokter' ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>
                 <Edit className="w-3.5 h-3.5 text-blue-600" />
@@ -232,7 +232,7 @@ const IntervensiList = () => {
             Pengelolaan program pemulihan gizi (PMT, konseling, rujukan, suplementasi mikro) balita
           </p>
         </div>
-        {(role === 'admin' || role === 'petugas_gizi') && (
+        {(role === 'admin' || role === 'petugas_gizi' || role === 'dokter') && (
           <Button variant="primary" icon={Plus} onClick={openAdd}>
             Susun Rencana Intervensi
           </Button>

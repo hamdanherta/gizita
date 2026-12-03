@@ -69,6 +69,12 @@ class UserController {
       const salt = await bcrypt.genSalt(10);
       const password_hash = await bcrypt.hash(password, salt);
 
+      let resolvedPuskId = puskesmas_id;
+      if (!resolvedPuskId) {
+        const pusk = await Puskesmas.findOne();
+        resolvedPuskId = pusk ? pusk.id : null;
+      }
+
       const newUser = await User.create({
         nama,
         username,
@@ -76,7 +82,7 @@ class UserController {
         password_hash,
         role,
         no_hp,
-        puskesmas_id: puskesmas_id || 1,
+        puskesmas_id: resolvedPuskId,
         status_aktif: true
       });
 

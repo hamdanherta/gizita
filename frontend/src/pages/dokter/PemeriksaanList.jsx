@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Stethoscope, Plus, Search, Calendar, User, Eye, Trash2 } from 'lucide-react';
+import { Stethoscope, Plus, Edit, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -75,11 +75,21 @@ const PemeriksaanList = () => {
     e.preventDefault();
     try {
       setModalLoading(true);
-      const res = await api.post('/pemeriksaan', formData);
-      if (res.data.success) {
-        toast.success('Catatan pemeriksaan dokter berhasil disimpan.');
-        setIsModalOpen(false);
-        fetchPemeriksaan();
+      if (selectedItem) {
+        const res = await api.put(`/pemeriksaan/${selectedItem.id}`, formData);
+        if (res.data.success) {
+          toast.success('Catatan pemeriksaan berhasil diperbarui.');
+          setIsModalOpen(false);
+          setSelectedItem(null);
+          fetchPemeriksaan();
+        }
+      } else {
+        const res = await api.post('/pemeriksaan', formData);
+        if (res.data.success) {
+          toast.success('Catatan pemeriksaan dokter berhasil disimpan.');
+          setIsModalOpen(false);
+          fetchPemeriksaan();
+        }
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Gagal menyimpan catatan pemeriksaan.');
@@ -95,6 +105,7 @@ const PemeriksaanList = () => {
       if (res.data.success) {
         toast.success('Catatan pemeriksaan berhasil dihapus.');
         setIsDeleteOpen(false);
+        setSelectedItem(null);
         fetchPemeriksaan();
       }
     } catch (err) {
@@ -105,6 +116,7 @@ const PemeriksaanList = () => {
   };
 
   const openAdd = () => {
+    setSelectedItem(null);
     setFormData({
       balita_id: balitas[0]?.id || '',
       tanggal: new Date().toISOString().split('T')[0],
@@ -112,6 +124,19 @@ const PemeriksaanList = () => {
       diagnosa: '',
       tindakan: '',
       catatan: ''
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setSelectedItem(item);
+    setFormData({
+      balita_id: item.balita_id,
+      tanggal: item.tanggal || new Date().toISOString().split('T')[0],
+      keluhan: item.keluhan || '',
+      diagnosa: item.diagnosa || '',
+      tindakan: item.tindakan || '',
+      catatan: item.catatan || ''
     });
     setIsModalOpen(true);
   };
@@ -162,16 +187,22 @@ const PemeriksaanList = () => {
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
           {role === 'dokter' || role === 'admin' ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSelectedItem(r);
-                setIsDeleteOpen(true);
-              }}
-            >
-              <Trash2 className="w-3.5 h-3.5 text-red-500" />
-            </Button>
+            <>
+              <Button variant="ghost" size="sm" onClick={() => openEdit(r)} title="Edit Pemeriksaan">
+                <Edit className="w-3.5 h-3.5 text-blue-600" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                title="Hapus Pemeriksaan"
+                onClick={() => {
+                  setSelectedItem(r);
+                  setIsDeleteOpen(true);
+                }}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-red-500" />
+              </Button>
+            </>
           ) : (
             <span className="text-[11px] text-slate-400">Hanya lihat</span>
           )}
@@ -213,11 +244,11 @@ const PemeriksaanList = () => {
         onPageChange={setPage}
       />
 
-      {/* Modal Tambah */}
+      {/* Modal Tambah / Edit */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Catat Pemeriksaan Kesehatan Baru"
+        title={selectedItem ? 'Ubah Catatan Pemeriksaan Kesehatan' : 'Catat Pemeriksaan Kesehatan Baru'}
         subtitle="Dokter memasukkan hasil diagnosa dan arahan terapi balita"
       >
         <form onSubmit={handleSave} className="space-y-4">
@@ -229,6 +260,7 @@ const PemeriksaanList = () => {
               value: b.id,
               label: `${b.nama} (${b.wilayah_posyandu?.nama_posyandu || '-'})`
             }))}
+            disabled={!!selectedItem}
             required
           />
 

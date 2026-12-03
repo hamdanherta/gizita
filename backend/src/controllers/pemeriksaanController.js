@@ -1,4 +1,4 @@
-const { CatatanPemeriksaan, Balita, User, WilayahPosyandu } = require('../models');
+const { CatatanPemeriksaan, Balita, User, WilayahPosyandu, OrangTua } = require('../models');
 const { logActivity } = require('../middlewares/activityLogger');
 
 class PemeriksaanController {
@@ -11,15 +11,22 @@ class PemeriksaanController {
       if (balita_id) where.balita_id = balita_id;
       if (dokter_id) where.dokter_id = dokter_id;
 
+      const balitaInclude = {
+        model: Balita,
+        as: 'balita',
+        attributes: ['id', 'nama', 'nik', 'jenis_kelamin', 'tanggal_lahir', 'orang_tua_id'],
+        include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] }]
+      };
+
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        balitaInclude.where = { orang_tua_id: myOrtu ? myOrtu.id : -1 };
+      }
+
       const { count, rows } = await CatatanPemeriksaan.findAndCountAll({
         where,
         include: [
-          {
-            model: Balita,
-            as: 'balita',
-            attributes: ['id', 'nama', 'nik', 'jenis_kelamin', 'tanggal_lahir'],
-            include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] }]
-          },
+          balitaInclude,
           { model: User, as: 'dokter', attributes: ['id', 'nama', 'role'] }
         ],
         order: [['tanggal', 'DESC'], ['created_at', 'DESC']],

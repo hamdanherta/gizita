@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { RencanaIntervensi, Balita, StatusGizi, User, WilayahPosyandu, JadwalPmt, KonsumsiPmt } = require('../models');
+const { RencanaIntervensi, Balita, StatusGizi, User, WilayahPosyandu, JadwalPmt, KonsumsiPmt, OrangTua } = require('../models');
 const { logActivity } = require('../middlewares/activityLogger');
 
 class IntervensiController {
@@ -13,16 +13,22 @@ class IntervensiController {
       if (jenis) where.jenis_intervensi = jenis;
       if (balita_id) where.balita_id = balita_id;
 
+      const balitaWhere = {};
+      if (posyandu_id) {
+        balitaWhere.wilayah_posyandu_id = posyandu_id;
+      }
+      if (req.user?.role === 'orang_tua') {
+        const myOrtu = await OrangTua.findOne({ where: { user_id: req.user.id } });
+        balitaWhere.orang_tua_id = myOrtu ? myOrtu.id : -1;
+      }
+
       const balitaInclude = {
         model: Balita,
         as: 'balita',
-        attributes: ['id', 'nama', 'nik', 'jenis_kelamin', 'tanggal_lahir', 'wilayah_posyandu_id'],
-        include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] }]
+        attributes: ['id', 'nama', 'nik', 'jenis_kelamin', 'tanggal_lahir', 'wilayah_posyandu_id', 'orang_tua_id'],
+        include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu', attributes: ['id', 'nama_posyandu'] }],
+        ...(Object.keys(balitaWhere).length > 0 ? { where: balitaWhere } : {})
       };
-
-      if (posyandu_id) {
-        balitaInclude.where = { wilayah_posyandu_id: posyandu_id };
-      }
 
       const { count, rows } = await RencanaIntervensi.findAndCountAll({
         where,
@@ -87,15 +93,15 @@ class IntervensiController {
 
       const intervensi = await RencanaIntervensi.create({
         balita_id,
-        status_gizi_id: finalStatusGiziId,
+        status_gizi_id: finalStatusGiziId || null,
         jenis_intervensi,
         tujuan,
         target,
         tanggal_mulai,
-        tanggal_selesai,
+        tanggal_selesai: tanggal_selesai || null,
         status,
         dibuat_oleh: req.user.id,
-        catatan
+        catatan: catatan || null
       });
 
       await logActivity(req, 'TAMBAH_INTERVENSI', 'INTERVENSI', `Menyusun intervensi ${jenis_intervensi} untuk ${balita.nama}.`);
@@ -127,7 +133,7 @@ class IntervensiController {
       if (tujuan !== undefined) intervensi.tujuan = tujuan;
       if (target !== undefined) intervensi.target = target;
       if (tanggal_mulai) intervensi.tanggal_mulai = tanggal_mulai;
-      if (tanggal_selesai !== undefined) intervensi.tanggal_selesai = tanggal_selesai;
+      if (tanggal_selesai !== undefined) intervensi.tanggal_selesai = tanggal_selesai || null;
       if (status) intervensi.status = status;
       if (catatan !== undefined) intervensi.catatan = catatan;
 

@@ -57,7 +57,8 @@ class AuthController {
         { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
       );
 
-      // Catat log login
+      // Catat log login dengan user_id yang benar
+      req.user = user;
       await logActivity(req, 'LOGIN', 'AUTH', `Pengguna ${user.nama} (${user.role}) berhasil masuk.`);
 
       return res.json({
@@ -147,6 +148,7 @@ class AuthController {
         status_aktif: true
       });
 
+      req.user = newUser;
       await logActivity(req, 'REGISTER', 'AUTH', `Pengguna baru ${newUser.nama} mendaftar sebagai ${newUser.role}.`);
 
       return res.status(201).json({

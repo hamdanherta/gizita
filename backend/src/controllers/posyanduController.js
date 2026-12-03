@@ -55,8 +55,14 @@ class PosyanduController {
         return res.status(400).json({ success: false, message: 'Nama posyandu wajib diisi.' });
       }
 
+      let resolvedPuskId = puskesmas_id;
+      if (!resolvedPuskId) {
+        const pusk = await Puskesmas.findOne();
+        resolvedPuskId = pusk ? pusk.id : 1;
+      }
+
       const item = await WilayahPosyandu.create({
-        puskesmas_id: puskesmas_id || 1,
+        puskesmas_id: resolvedPuskId,
         nama_posyandu,
         kelurahan_desa,
         alamat,

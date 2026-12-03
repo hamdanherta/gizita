@@ -102,9 +102,9 @@ router.get('/growth/kms/:balitaId', verifyToken, GrowthController.getKmsChartDat
 // 9. RENCANA INTERVENSI GIZI
 // ==========================================
 router.get('/intervensi', verifyToken, IntervensiController.listIntervensi);
-router.post('/intervensi', verifyToken, requireRoles('admin', 'petugas_gizi'), IntervensiController.createIntervensi);
-router.put('/intervensi/:id', verifyToken, requireRoles('admin', 'petugas_gizi'), IntervensiController.updateIntervensi);
-router.delete('/intervensi/:id', verifyToken, requireRoles('admin', 'petugas_gizi'), IntervensiController.deleteIntervensi);
+router.post('/intervensi', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), IntervensiController.createIntervensi);
+router.put('/intervensi/:id', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), IntervensiController.updateIntervensi);
+router.delete('/intervensi/:id', verifyToken, requireRoles('admin', 'petugas_gizi', 'dokter'), IntervensiController.deleteIntervensi);
 
 // ==========================================
 // 10. JADWAL & KONSUMSI PMT
@@ -144,6 +144,7 @@ router.delete('/pemeriksaan/:id', verifyToken, requireRoles('dokter', 'admin'), 
 
 router.get('/rekomendasi', verifyToken, RekomendasiController.listRekomendasi);
 router.post('/rekomendasi', verifyToken, requireRoles('dokter', 'admin'), RekomendasiController.createRekomendasi);
+router.put('/rekomendasi/:id', verifyToken, requireRoles('dokter', 'admin'), RekomendasiController.updateRekomendasi);
 router.delete('/rekomendasi/:id', verifyToken, requireRoles('dokter', 'admin'), RekomendasiController.deleteRekomendasi);
 
 // ==========================================

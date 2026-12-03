@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ClipboardList, Plus, Search, Calendar, User, Trash2 } from 'lucide-react';
+import { ClipboardList, Plus, Edit, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -73,11 +73,21 @@ const RekomendasiList = () => {
     e.preventDefault();
     try {
       setModalLoading(true);
-      const res = await api.post('/rekomendasi', formData);
-      if (res.data.success) {
-        toast.success('Rekomendasi dokter berhasil disimpan & dinotifikasikan ke petugas gizi.');
-        setIsModalOpen(false);
-        fetchRekomendasi();
+      if (selectedItem) {
+        const res = await api.put(`/rekomendasi/${selectedItem.id}`, formData);
+        if (res.data.success) {
+          toast.success('Rekomendasi dokter berhasil diperbarui.');
+          setIsModalOpen(false);
+          setSelectedItem(null);
+          fetchRekomendasi();
+        }
+      } else {
+        const res = await api.post('/rekomendasi', formData);
+        if (res.data.success) {
+          toast.success('Rekomendasi dokter berhasil disimpan & dinotifikasikan.');
+          setIsModalOpen(false);
+          fetchRekomendasi();
+        }
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Gagal menyimpan rekomendasi.');
@@ -93,6 +103,7 @@ const RekomendasiList = () => {
       if (res.data.success) {
         toast.success('Rekomendasi berhasil dihapus.');
         setIsDeleteOpen(false);
+        setSelectedItem(null);
         fetchRekomendasi();
       }
     } catch (err) {
@@ -103,10 +114,21 @@ const RekomendasiList = () => {
   };
 
   const openAdd = () => {
+    setSelectedItem(null);
     setFormData({
       balita_id: balitas[0]?.id || '',
       tanggal: new Date().toISOString().split('T')[0],
       isi_rekomendasi: ''
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setSelectedItem(item);
+    setFormData({
+      balita_id: item.balita_id,
+      tanggal: item.tanggal || new Date().toISOString().split('T')[0],
+      isi_rekomendasi: item.isi_rekomendasi || ''
     });
     setIsModalOpen(true);
   };
@@ -157,16 +179,22 @@ const RekomendasiList = () => {
       render: (r) => (
         <div className="flex items-center justify-end gap-1.5">
           {role === 'dokter' || role === 'admin' ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSelectedItem(r);
-                setIsDeleteOpen(true);
-              }}
-            >
-              <Trash2 className="w-3.5 h-3.5 text-red-500" />
-            </Button>
+            <>
+              <Button variant="ghost" size="sm" onClick={() => openEdit(r)} title="Edit Rekomendasi">
+                <Edit className="w-3.5 h-3.5 text-blue-600" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                title="Hapus Rekomendasi"
+                onClick={() => {
+                  setSelectedItem(r);
+                  setIsDeleteOpen(true);
+                }}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-red-500" />
+              </Button>
+            </>
           ) : (
             <span className="text-[11px] text-slate-400">Hanya lihat</span>
           )}
@@ -208,12 +236,12 @@ const RekomendasiList = () => {
         onPageChange={setPage}
       />
 
-      {/* Modal Tambah */}
+      {/* Modal Tambah / Edit */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Beri Rekomendasi Medis Gizi"
-        subtitle="Rekomendasi ini akan secara otomatis mengirimkan notifikasi ke seluruh petugas gizi"
+        title={selectedItem ? 'Ubah Rekomendasi Medis Gizi' : 'Beri Rekomendasi Medis Gizi'}
+        subtitle="Rekomendasi ini akan secara otomatis mengirimkan notifikasi ke petugas gizi dan orang tua"
         maxWidth="max-w-lg"
       >
         <form onSubmit={handleSave} className="space-y-4">
@@ -225,6 +253,7 @@ const RekomendasiList = () => {
               value: b.id,
               label: `${b.nama} (${b.wilayah_posyandu?.nama_posyandu || '-'})`
             }))}
+            disabled={!!selectedItem}
             required
           />
 

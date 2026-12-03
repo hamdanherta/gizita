@@ -97,18 +97,18 @@ function App() {
               <Route path="/balita/:id" element={<BalitaDetail />} />
               <Route path="/pantau-pertumbuhan" element={<GrowthMonitoring />} />
               <Route path="/status-gizi" element={<StatusGiziList />} />
+              <Route path="/intervensi" element={<IntervensiList />} />
               <Route path="/pmt/jadwal" element={<JadwalPmt />} />
               <Route path="/menu" element={<MenuMakanan />} />
               <Route path="/jadwal-posyandu" element={<JadwalPosyandu />} />
+              <Route path="/dokter/pemeriksaan" element={<PemeriksaanList />} />
+              <Route path="/dokter/rekomendasi" element={<RekomendasiList />} />
             </Route>
 
             {/* Staff Routes (Admin, Petugas Gizi, Dokter) */}
             <Route element={<ProtectedRoute allowedRoles={['admin', 'petugas_gizi', 'dokter']} />}>
               <Route path="/orang-tua" element={<OrangTuaList />} />
-              <Route path="/intervensi" element={<IntervensiList />} />
               <Route path="/pmt/konsumsi" element={<KonsumsiPmt />} />
-              <Route path="/dokter/pemeriksaan" element={<PemeriksaanList />} />
-              <Route path="/dokter/rekomendasi" element={<RekomendasiList />} />
               <Route path="/laporan" element={<Laporan />} />
             </Route>
 

@@ -13,7 +13,8 @@ import {
   User,
   Plus,
   ArrowLeft,
-  FileText
+  FileText,
+  Trash2
 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +23,7 @@ import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import Table from '../../components/common/Table';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Input from '../../components/common/Input';
 import Select from '../../components/common/Select';
 import Skeleton from '../../components/common/Skeleton';
@@ -41,9 +43,10 @@ const BalitaDetail = () => {
   const [kmsData, setKmsData] = useState(null);
   const [kmsLoading, setKmsLoading] = useState(false);
 
-  // Doctor Modals
+  // Doctor & Pengukuran Modals
   const [isPeriksaOpen, setIsPeriksaOpen] = useState(false);
   const [isRekomendasiOpen, setIsRekomendasiOpen] = useState(false);
+  const [selectedPengukuranDelete, setSelectedPengukuranDelete] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
   // Form Periksa
@@ -150,6 +153,23 @@ const BalitaDetail = () => {
     }
   };
 
+  const handleHapusPengukuran = async () => {
+    if (!selectedPengukuranDelete) return;
+    try {
+      setActionLoading(true);
+      const res = await api.delete(`/pengukuran/${selectedPengukuranDelete.id}`);
+      if (res.data.success) {
+        toast.success('Data pengukuran berhasil dihapus.');
+        setSelectedPengukuranDelete(null);
+        fetchDetail();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Gagal menghapus pengukuran.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -231,7 +251,25 @@ const BalitaDetail = () => {
       render: (r) => (
         <Badge status={r.statusGizi?.status_final}>{r.statusGizi?.status_final || '-'}</Badge>
       )
-    }
+    },
+    ...(role === 'admin' || role === 'petugas_gizi'
+      ? [
+          {
+            header: 'Aksi',
+            align: 'right',
+            render: (r) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                title="Hapus Pengukuran"
+                onClick={() => setSelectedPengukuranDelete(r)}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-red-500" />
+              </Button>
+            )
+          }
+        ]
+      : [])
   ];
 
   return (
@@ -366,7 +404,11 @@ const BalitaDetail = () => {
                 columns={pengukuranColumns}
                 data={balita.pengukuranList || []}
                 emptyMessage="Belum ada riwayat pengukuran balita"
-                emptySubMessage="Tekan tombol 'Input Pengukuran' di atas untuk mencatat data penimbangan baru."
+                emptySubMessage={
+                  role === 'admin' || role === 'petugas_gizi'
+                    ? "Tekan tombol 'Input Pengukuran' di atas untuk mencatat data penimbangan baru."
+                    : 'Riwayat penimbangan balita akan tampil di sini setelah petugas gizi menginput pengukuran.'
+                }
               />
             </div>
           )}
@@ -581,6 +623,15 @@ const BalitaDetail = () => {
           </div>
         </form>
       </Modal>
+      {/* Confirm Hapus Pengukuran */}
+      <ConfirmDialog
+        isOpen={Boolean(selectedPengukuranDelete)}
+        onClose={() => setSelectedPengukuranDelete(null)}
+        onConfirm={handleHapusPengukuran}
+        loading={actionLoading}
+        title="Hapus Data Pengukuran"
+        message={`Apakah Anda yakin ingin menghapus data pengukuran tanggal ${selectedPengukuranDelete?.tanggal_ukur}?`}
+      />
     </div>
   );
 };

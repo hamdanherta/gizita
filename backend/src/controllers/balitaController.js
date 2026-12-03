@@ -350,11 +350,11 @@ class BalitaController {
       if (nama) balita.nama = nama;
       if (jenis_kelamin) balita.jenis_kelamin = jenis_kelamin;
       if (tanggal_lahir) balita.tanggal_lahir = tanggal_lahir;
-      if (berat_lahir !== undefined) balita.berat_lahir = berat_lahir;
-      if (panjang_lahir !== undefined) balita.panjang_lahir = panjang_lahir;
-      if (anak_ke !== undefined) balita.anak_ke = anak_ke;
-      if (orang_tua_id !== undefined) balita.orang_tua_id = orang_tua_id;
-      if (wilayah_posyandu_id !== undefined) balita.wilayah_posyandu_id = wilayah_posyandu_id;
+      if (berat_lahir !== undefined) balita.berat_lahir = berat_lahir === '' ? null : berat_lahir;
+      if (panjang_lahir !== undefined) balita.panjang_lahir = panjang_lahir === '' ? null : panjang_lahir;
+      if (anak_ke !== undefined) balita.anak_ke = anak_ke === '' ? 1 : anak_ke;
+      if (orang_tua_id !== undefined) balita.orang_tua_id = orang_tua_id || null;
+      if (wilayah_posyandu_id !== undefined && wilayah_posyandu_id !== '') balita.wilayah_posyandu_id = wilayah_posyandu_id;
       if (status_aktif !== undefined) balita.status_aktif = status_aktif;
 
       await balita.save();

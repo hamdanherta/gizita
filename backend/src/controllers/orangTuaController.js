@@ -178,7 +178,7 @@ class OrangTuaController {
       if (no_hp !== undefined) ortu.no_hp = no_hp;
       if (alamat !== undefined) ortu.alamat = alamat;
       if (pekerjaan !== undefined) ortu.pekerjaan = pekerjaan;
-      if (wilayah_posyandu_id !== undefined) ortu.wilayah_posyandu_id = wilayah_posyandu_id;
+      if (wilayah_posyandu_id !== undefined) ortu.wilayah_posyandu_id = wilayah_posyandu_id || null;
 
       await ortu.save();
       await logActivity(req, 'UBAH_ORANG_TUA', 'ORANG_TUA', `Memperbarui data orang tua: Ibu ${ortu.nama_ibu}.`);

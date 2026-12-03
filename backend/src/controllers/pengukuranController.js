@@ -1,4 +1,4 @@
-const { Pengukuran, StatusGizi, Balita, WilayahPosyandu, User } = require('../models');
+const { Pengukuran, StatusGizi, Balita, WilayahPosyandu, User, OrangTua } = require('../models');
 const ZscoreService = require('../services/zscoreService');
 const NotificationService = require('./../services/notificationService');
 const { logActivity } = require('../middlewares/activityLogger');
@@ -58,7 +58,10 @@ class PengukuranController {
       }
 
       const balita = await Balita.findByPk(balita_id, {
-        include: [{ model: WilayahPosyandu, as: 'wilayahPosyandu' }]
+        include: [
+          { model: WilayahPosyandu, as: 'wilayahPosyandu' },
+          { model: OrangTua, as: 'orangTua', attributes: ['id', 'user_id', 'nama_ibu'] }
+        ]
       });
 
       if (!balita) {

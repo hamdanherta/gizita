@@ -147,6 +147,14 @@ const Sidebar = ({ isOpen, onClose }) => {
       ]
     },
     {
+      label: 'Arahan Medis & Intervensi',
+      items: [
+        { title: 'Rekomendasi Dokter', path: '/dokter/rekomendasi', icon: ClipboardList },
+        { title: 'Pemeriksaan Dokter', path: '/dokter/pemeriksaan', icon: Stethoscope },
+        { title: 'Rencana Intervensi', path: '/intervensi', icon: HeartHandshake }
+      ]
+    },
+    {
       label: 'Jadwal & Menu PMT',
       items: [
         { title: 'Jadwal Posyandu', path: '/jadwal-posyandu', icon: MapPin },

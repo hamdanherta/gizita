@@ -95,11 +95,11 @@ class JadwalPosyanduController {
       const jadwal = await JadwalPosyandu.create({
         wilayah_posyandu_id,
         tanggal,
-        jam_mulai,
-        jam_selesai,
+        jam_mulai: jam_mulai || null,
+        jam_selesai: jam_selesai || null,
         lokasi: lokasi || posyandu.alamat,
         kegiatan,
-        keterangan,
+        keterangan: keterangan || null,
         status
       });
 
@@ -137,8 +137,8 @@ class JadwalPosyanduController {
 
       if (wilayah_posyandu_id) jadwal.wilayah_posyandu_id = wilayah_posyandu_id;
       if (tanggal) jadwal.tanggal = tanggal;
-      if (jam_mulai !== undefined) jadwal.jam_mulai = jam_mulai;
-      if (jam_selesai !== undefined) jadwal.jam_selesai = jam_selesai;
+      if (jam_mulai !== undefined) jadwal.jam_mulai = jam_mulai || null;
+      if (jam_selesai !== undefined) jadwal.jam_selesai = jam_selesai || null;
       if (lokasi !== undefined) jadwal.lokasi = lokasi;
       if (kegiatan !== undefined) jadwal.kegiatan = kegiatan;
       if (keterangan !== undefined) jadwal.keterangan = keterangan;
@@ -195,6 +195,14 @@ class JadwalPosyanduController {
         pengukuran_id: pengukuran_id || null,
         catatan: catatan || null
       });
+
+      const balitaInfo = await Balita.findByPk(balita_id, { attributes: ['nama'] });
+      await logActivity(
+        req,
+        'CATAT_KUNJUNGAN_POSYANDU',
+        'POSYANDU',
+        `Mencatat kehadiran balita ${balitaInfo?.nama || `#${balita_id}`} pada jadwal posyandu ID #${jadwal_posyandu_id}.`
+      );
 
       return res.status(201).json({
         success: true,
