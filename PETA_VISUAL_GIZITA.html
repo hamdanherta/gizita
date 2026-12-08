@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Visual Lokasi Kodingan - Aplikasi Gizita</title>
+  <style>
+    :root {
+      --bg-canvas: #f4f7f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-soft: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-soft: #f0fdfa;
+      --brand-border: #99f6e4;
+
+      --fe-color: #0f766e;
+      --fe-bg: #f0fdfa;
+      --fe-border: #99f6e4;
+
+      --api-color: #b45309;
+      --api-bg: #fffbeb;
+      --api-border: #fde68a;
+
+      --be-color: #1d4ed8;
+      --be-bg: #eff6ff;
+      --be-border: #bfdbfe;
+
+      --db-color: #047857;
+      --db-bg: #ecfdf5;
+      --db-border: #a7f3d0;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+      color: #ffffff;
+    }
+
+    /* Legend strip */
+    .legend-bar {
+      max-width: 1440px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .legend-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .legend-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-stage {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .pill-fe { background: var(--fe-bg); color: var(--fe-color); border-color: var(--fe-border); }
+    .pill-api { background: var(--api-bg); color: var(--api-color); border-color: var(--api-border); }
+    .pill-be { background: var(--be-bg); color: var(--be-color); border-color: var(--be-border); }
+    .pill-db { background: var(--db-bg); color: var(--db-color); border-color: var(--db-border); }
+
+    .arrow-sep {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .legend-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      max-width: 1440px;
+      margin: 14px auto 28px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Left Sidebar List */
+    .sidebar-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: sticky;
+      top: 82px;
+      max-height: calc(100vh - 102px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-controls {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .role-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .role-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .role-chip:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .role-chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .page-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 4px 8px;
+    }
+
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .page-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .page-item:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-soft);
+    }
+
+    .page-item.active {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .page-item.active .page-item-title {
+      color: var(--brand-dark);
+    }
+
+    .page-item-route {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .page-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .page-item.active .page-num {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .empty-list {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Right Detail Canvas */
+    .detail-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-header-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .detail-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+    }
+
+    .url-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid var(--border-soft);
+    }
+
+    .detail-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .detail-desc {
+      font-size: 14.5px;
+      color: var(--text-body);
+      max-width: 78ch;
+    }
+
+    .access-grid {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .access-box {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      font-size: 12px;
+    }
+
+    .access-box strong {
+      display: block;
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .access-full { border-color: #99f6e4; background: #f0fdfa; }
+    .access-full span { color: #0f766e; font-weight: 600; }
+
+    .access-read { border-color: #bfdbfe; background: #eff6ff; }
+    .access-read span { color: #1d4ed8; font-weight: 600; }
+
+    .access-none { opacity: 0.6; }
+    .access-none span { color: #64748b; }
+
+    /* Visual 4-Layer Architecture Diagram */
+    .diagram-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .layer-box {
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .layer-box:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .layer-fe { background: var(--fe-bg); border-color: var(--fe-border); }
+    .layer-api { background: var(--api-bg); border-color: var(--api-border); }
+    .layer-be { background: var(--be-bg); border-color: var(--be-border); }
+    .layer-db { background: var(--db-bg); border-color: var(--db-border); }
+
+    .layer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .layer-step {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .layer-fe .layer-step { color: var(--fe-color); }
+    .layer-api .layer-step { color: var(--api-color); }
+    .layer-be .layer-step { color: var(--be-color); }
+    .layer-db .layer-step { color: var(--db-color); }
+
+    .layer-explain {
+      font-size: 12.5px;
+      color: var(--text-body);
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-chip {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-chip-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-all;
+      display: block;
+    }
+
+    .file-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .copy-btn.copied {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .api-row {
+      background: #ffffff;
+      border: 1px solid rgba(180, 83, 9, 0.18);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .api-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .method-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .m-get { background: #dbeafe; color: #1e40af; }
+    .m-post { background: #dcfce7; color: #166534; }
+    .m-put { background: #fef3c7; color: #92400e; }
+    .m-delete { background: #fee2e2; color: #991b1b; }
+
+    /* Story / Step-by-step Flow */
+    .story-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .story-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .story-step {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .story-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-text {
+      font-size: 13px;
+      color: var(--text-body);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 22px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .analogy-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      font-size: 13px;
+    }
+
+    .analogy-card h4 {
+      font-size: 13.5px;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .analogy-card p {
+      color: var(--text-body);
+      font-size: 12.5px;
+    }
+
+    .global-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .global-table th, .global-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .global-table th {
+      background: var(--bg-subtle);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-panel {
+        position: static;
+        max-height: 380px;
+      }
+      .layers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-icon" aria-hidden="true">G</div>
+        <div>
+          <div class="brand-title">Peta Visual Aplikasi Gizita</div>
+          <div class="brand-sub">Panduan interaktif 24 halaman: Layar (Frontend), Jalur API, Otak (Backend), dan Database</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="btnOpenGuide">Panduan 1 Menit (Analogi)</button>
+        <button type="button" class="btn" id="btnOpenGlobal">Daftar File Inti Global</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Visual Flow Legend -->
+  <div class="legend-bar">
+    <div class="legend-card">
+      <div class="legend-flow" aria-label="Urutan cara kerja aplikasi">
+        <span class="pill-stage pill-fe">1. Layar Tampilan (Frontend)</span>
+        <span class="arrow-sep">-&gt;</span>
+        <span class="pill-stage pill-api">2. Jalur Kirim Data (API)</span>
+        <span class="arrow-sep">-&gt;</span>
+        <span class="pill-stage pill-be">3. Otak Pengolah (Backend)</span>
+        <span class="arrow-sep">-&gt;</span>
+        <span class="pill-stage pill-db">4. Lemari Simpan (Database)</span>
+      </div>
+      <div class="legend-hint">Klik salah satu halaman di kiri untuk melihat peta file lengkapnya.</div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Sidebar: Search, Role Filter, 24 Pages -->
+    <aside class="sidebar-panel" aria-label="Daftar semua halaman Gizita">
+      <div class="sidebar-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Cari halaman (misal: KMS, Posyandu, Login)..." aria-label="Cari halaman" />
+        </div>
+        <div class="role-filters" id="roleFilters" role="group" aria-label="Filter berdasarkan peran">
+          <button type="button" class="role-chip active" data-role="all">Semua (24)</button>
+          <button type="button" class="role-chip" data-role="admin">Admin</button>
+          <button type="button" class="role-chip" data-role="petugas_gizi">Petugas Gizi</button>
+          <button type="button" class="role-chip" data-role="dokter">Dokter</button>
+          <button type="button" class="role-chip" data-role="orang_tua">Orang Tua</button>
+          <button type="button" class="role-chip" data-role="publik">Publik</button>
+        </div>
+      </div>
+      <div class="page-list" id="pageList"></div>
+    </aside>
+
+    <!-- Right Detail View -->
+    <section class="detail-panel" id="detailPanel" aria-live="polite"></section>
+  </main>
+
+  <!-- Modal 1: Panduan 1 Menit -->
+  <div class="modal-overlay" id="modalGuide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="guideTitle">Panduan 1 Menit: Cara Kerja Aplikasi (Analogi Restoran)</h2>
+        <button type="button" class="btn" data-close-modal="modalGuide">Tutup</button>
+      </div>
+      <p style="font-size: 13.5px; color: var(--text-body);">
+        Kalau belum pernah belajar kodingan sama sekali, bayangkan saja aplikasi <strong>Gizita</strong> bekerja seperti sebuah <strong>Restoran</strong>:
+      </p>
+      <div class="analogy-grid">
+        <div class="analogy-card" style="background: var(--fe-bg); border-color: var(--fe-border);">
+          <h4>1. Frontend = Ruang Depan / Buku Menu</h4>
+          <p>Semua yang terlihat di layar HP atau laptop: tombol, formulir, tabel, warna, dan grafik. Lokasinya ada di folder <code>frontend/</code> (online di Vercel).</p>
+        </div>
+        <div class="analogy-card" style="background: var(--api-bg); border-color: var(--api-border);">
+          <h4>2. Jalur API = Pelayan Pengantar Pesanan</h4>
+          <p>Setiap kali tombol diklik, layar mengirim pesanan lewat alamat API: <strong>AMBIL (GET)</strong>, <strong>TAMBAH (POST)</strong>, <strong>UBAH (PUT)</strong>, atau <strong>HAPUS (DELETE)</strong>.</p>
+        </div>
+        <div class="analogy-card" style="background: var(--be-bg); border-color: var(--be-border);">
+          <h4>3. Backend = Dapur &amp; Koki Pengolah</h4>
+          <p>Otak di balik layar: mengecek password, menghitung Z-Score WHO, mengirim notifikasi, membuat PDF/Excel. Lokasinya di folder <code>backend/</code> (online di Railway).</p>
+        </div>
+        <div class="analogy-card" style="background: var(--db-bg); border-color: var(--db-border);">
+          <h4>4. Database MySQL = Gudang &amp; Lemari Arsip</h4>
+          <p>Tempat menyimpan semua data secara permanen dalam 19 tabel supaya data tidak hilang walau browser atau laptop ditutup (online di MySQL Railway).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: File Inti Global -->
+  <div class="modal-overlay" id="modalGlobal" role="dialog" aria-modal="true" aria-labelledby="globalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="globalTitle">Daftar File Inti (Dipakai oleh Semua Halaman)</h2>
+        <button type="button" class="btn" data-close-modal="modalGlobal">Tutup</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+        Kalau ingin mengubah menu samping, bagian atas, sambungan server, atau aturan login, file-file ini tempatnya:
+      </p>
+      <table class="global-table">
+        <thead>
+          <tr>
+            <th>Jika Ingin Mengubah...</th>
+            <th>Lokasi File</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="globalFilesBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const GLOBAL_FILES = [
+      { label: "Daftar semua alamat halaman & siapa boleh buka apa", path: "frontend/src/App.jsx" },
+      { label: "Menu samping kiri (Sidebar) untuk 4 peran", path: "frontend/src/components/layout/Sidebar.jsx" },
+      { label: "Bar atas (Nama user, Lonceng notifikasi, Logout)", path: "frontend/src/components/layout/Topbar.jsx" },
+      { label: "Bingkai utama gabungan Sidebar + Bar Atas + Isi", path: "frontend/src/components/layout/AppLayout.jsx" },
+      { label: "Kabel penghubung Frontend ke Backend Railway", path: "frontend/src/services/api.js" },
+      { label: "Ingatan status login (sedang login sebagai siapa)", path: "frontend/src/context/AuthContext.jsx" },
+      { label: "Pengaturan nama & logo aplikasi di seluruh layar", path: "frontend/src/context/SettingsContext.jsx" },
+      { label: "Pop-up tampilan Email & Password akun Orang Tua", path: "frontend/src/components/common/ParentAccountModal.jsx" },
+      { label: "Aturan refresh halaman agar tidak 404 di Vercel", path: "frontend/vercel.json" },
+      { label: "File utama penyala server Backend + pembuat tabel & akun demo", path: "backend/src/server.js" },
+      { label: "Aturan keamanan server, CORS & cek /api/health", path: "backend/src/app.js" },
+      { label: "Sambungan Backend ke Database MySQL", path: "backend/src/config/database.js" },
+      { label: "Resepsionis / daftar semua alamat API Backend", path: "backend/src/routes/index.js" },
+      { label: "Satpam pengecek token login & jabatan pengguna", path: "backend/src/middlewares/authMiddleware.js" },
+      { label: "Pencatat otomatis riwayat aktivitas ke Log", path: "backend/src/middlewares/activityLogger.js" },
+      { label: "Kalkulator rumus Z-Score WHO & standar Permenkes", path: "backend/src/services/zscoreService.js" },
+      { label: "Pembuat akun login otomatis untuk Orang Tua", path: "backend/src/services/parentAccountService.js" },
+      { label: "Pengirim notifikasi lonceng otomatis", path: "backend/src/services/notificationService.js" },
+      { label: "Mesin pembuat file laporan Excel & PDF", path: "backend/src/services/reportService.js" },
+      { label: "Daftar & hubungan seluruh 19 tabel Database", path: "backend/src/models/index.js" }
+    ];
+
+    const PAGES = [
+      {
+        id: 1,
+        group: "A. Masuk & Halaman Umum",
+        title: "Halaman Login (Masuk Akun)",
+        route: "/login",
+        roles: ["publik"],
+        access: {
+          admin: "Bisa dipakai masuk",
+          petugas_gizi: "Bisa dipakai masuk",
+          dokter: "Bisa dipakai masuk",
+          orang_tua: "Bisa dipakai masuk"
+        },
+        desc: "Halaman pertama saat membuka aplikasi. Tempat mengetik username/email & password, serta menyediakan 4 tombol akun demo sekali klik.",
+        frontend: [
+          { path: "frontend/src/pages/auth/Login.jsx", note: "Tampilan form masuk, tombol akun demo & tampilan logo" },
+          { path: "frontend/src/context/AuthContext.jsx", note: "Menyimpan token login di browser setelah berhasil masuk" }
+        ],
+        apis: [
+          { method: "POST", label: "KIRIM LOGIN", endpoint: "/api/auth/login", note: "Mengecek kecocokan username/email & password" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/pengaturan", note: "Menampilkan nama aplikasi & nama puskesmas di layar login" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/authController.js", note: "Bagian login: cek password & buat kunci masuk (JWT)" },
+          { path: "backend/src/controllers/pengaturanController.js", note: "Bagian getSettings: kirim nama & logo aplikasi" },
+          { path: "backend/src/middlewares/activityLogger.js", note: "Mencatat riwayat login ke Log Aktivitas" }
+        ],
+        models: [
+          { path: "backend/src/models/User.js", note: "Tabel daftar akun pengguna & password terenkripsi" },
+          { path: "backend/src/models/LogAktivitas.js", note: "Tabel catatan riwayat login" },
+          { path: "backend/src/models/PengaturanSistem.js", note: "Tabel nama & logo aplikasi" }
+        ],
+        story: [
+          "Pengguna mengetik username & password (atau klik tombol demo) di Login.jsx.",
+          "Layar mengirim data ke /api/auth/login.",
+          "authController.js mengecek akun di tabel User dan mencocokkan password.",
+          "Jika cocok, server mengirim token masuk dan layar langsung pindah ke Dashboard."
+        ]
+      },
+      {
+        id: 2,
+        group: "A. Masuk & Halaman Umum",
+        title: "Halaman Daftar Akun Staf (Register)",
+        route: "/register",
+        roles: ["publik"],
+        access: {
+          admin: "Bisa mendaftar staf baru",
+          petugas_gizi: "Bisa mendaftar staf baru",
+          dokter: "Bisa mendaftar staf baru",
+          orang_tua: "Akun dibuatkan oleh Admin/Petugas"
+        },
+        desc: "Formulir pendaftaran akun baru khusus staf Puskesmas (Admin, Petugas Gizi, Dokter). Akun Orang Tua tidak daftar di sini, melainkan dibuatkan langsung oleh Admin/Petugas.",
+        frontend: [
+          { path: "frontend/src/pages/auth/Register.jsx", note: "Formulir pendaftaran nama, username, email, role staf & password" }
+        ],
+        apis: [
+          { method: "POST", label: "TAMBAH", endpoint: "/api/auth/register", note: "Membuat akun staf baru di database" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/authController.js", note: "Bagian register: validasi role staf, enkripsi password & simpan akun" }
+        ],
+        models: [
+          { path: "backend/src/models/User.js", note: "Menyimpan akun baru" },
+          { path: "backend/src/models/Puskesmas.js", note: "Menghubungkan akun baru ke Puskesmas" }
+        ],
+        story: [
+          "Staf mengisi formulir pendaftaran di Register.jsx.",
+          "Data dikirim ke /api/auth/register.",
+          "authController.js memastikan username/email belum dipakai dan mengenkripsi password.",
+          "Akun tersimpan di tabel User dan siap dipakai untuk login."
+        ]
+      },
+      {
+        id: 3,
+        group: "A. Masuk & Halaman Umum",
+        title: "Halaman Beranda / Dashboard",
+        route: "/dashboard",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Semua data + Log terbaru)",
+          petugas_gizi: "Semua balita + Jadwal PMT terdekat",
+          dokter: "Semua balita + Perlu perhatian",
+          orang_tua: "Khusus data anaknya sendiri"
+        },
+        desc: "Halaman utama setelah login. Menampilkan kotak angka ringkasan, grafik lingkaran (donat) proporsi status gizi, daftar balita perlu perhatian, agenda posyandu, dan aktivitas terbaru.",
+        frontend: [
+          { path: "frontend/src/pages/common/Dashboard.jsx", note: "Tampilan utama beranda, kartu statistik & tabel ringkasan" },
+          { path: "frontend/src/components/charts/NutritionDonutChart.jsx", note: "Grafik lingkaran proporsi status gizi" },
+          { path: "frontend/src/components/common/StatCard.jsx", note: "Komponen 4 kotak angka ringkasan di bagian atas" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/dashboard/stats", note: "Mengambil seluruh angka ringkasan, grafik & daftar terdekat" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/dashboardController.js", note: "Bagian getStats: menghitung semua angka & menyaring khusus anak jika Orang Tua" }
+        ],
+        models: [
+          { path: "backend/src/models/Balita.js", note: "Menghitung jumlah balita" },
+          { path: "backend/src/models/Pengukuran.js", note: "Mengambil hasil timbang terakhir" },
+          { path: "backend/src/models/StatusGizi.js", note: "Menghitung jumlah gizi baik/kurang/buruk/stunting" },
+          { path: "backend/src/models/RencanaIntervensi.js", note: "Menghitung intervensi berjalan" },
+          { path: "backend/src/models/JadwalPosyandu.js", note: "Agenda posyandu mendatang" },
+          { path: "backend/src/models/LogAktivitas.js", note: "Daftar aktivitas terbaru (khusus Admin)" }
+        ],
+        story: [
+          "Saat beranda dibuka, Dashboard.jsx langsung meminta ringkasan ke /api/dashboard/stats.",
+          "dashboardController.js mengecek siapa yang login (jika Orang Tua, hanya ambil anaknya sendiri).",
+          "Backend menghitung total balita, kategori gizi, agenda posyandu & log terbaru.",
+          "Layar langsung menampilkan angka di kotak kartu dan menggambar grafik lingkaran."
+        ]
+      },
+      {
+        id: 4,
+        group: "A. Masuk & Halaman Umum",
+        title: "Halaman Profil Saya & Ubah Password",
+        route: "/profil",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Akun sendiri)",
+          petugas_gizi: "Penuh (Akun sendiri)",
+          dokter: "Penuh (Akun sendiri)",
+          orang_tua: "Penuh (Akun sendiri)"
+        },
+        desc: "Halaman untuk mengubah data diri (nama, email, nomor HP) serta mengganti password akun yang sedang dipakai login.",
+        frontend: [
+          { path: "frontend/src/pages/common/Profile.jsx", note: "Form ubah profil & form ganti kata sandi" },
+          { path: "frontend/src/context/AuthContext.jsx", note: "Memperbarui nama yang tampil di bar atas setelah disimpan" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/auth/me", note: "Memuat data akun yang sedang login" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/auth/profile", note: "Menyimpan perubahan nama, email & no HP" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/auth/change-password", note: "Mengganti password setelah cek password lama" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/authController.js", note: "Bagian getMe, updateProfile & changePassword" }
+        ],
+        models: [
+          { path: "backend/src/models/User.js", note: "Memperbarui data profil & password hash" }
+        ],
+        story: [
+          "Pengguna klik nama di pojok kanan atas lalu pilih Profil & Ubah Password.",
+          "Saat ubah password, Profile.jsx mengirim password lama & baru ke /api/auth/change-password.",
+          "authController.js memastikan password lama benar sebelum menyimpan password baru."
+        ]
+      },
+      {
+        id: 5,
+        group: "A. Masuk & Halaman Umum",
+        title: "Halaman Notifikasi (Pemberitahuan)",
+        route: "/notifikasi",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Notifikasi miliknya sendiri",
+          petugas_gizi: "Notifikasi jadwal & arahan dokter",
+          dokter: "Notifikasi peringatan balita gizi buruk",
+          orang_tua: "Notifikasi status gizi & saran dokter"
+        },
+        desc: "Menampilkan daftar pemberitahuan masuk (juga bisa diintip dari ikon Lonceng di bar atas) serta tombol tandai sudah dibaca.",
+        frontend: [
+          { path: "frontend/src/pages/common/Notifications.jsx", note: "Halaman daftar seluruh notifikasi dengan filter belum dibaca" },
+          { path: "frontend/src/components/layout/Topbar.jsx", note: "Ikon Lonceng merah di bar atas yang cek notifikasi tiap 30 detik" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/notifikasi", note: "Mengambil daftar notifikasi & jumlah belum dibaca" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/notifikasi/:id/read", note: "Menandai 1 notifikasi sudah dibaca" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/notifikasi/read-all", note: "Menandai semua notifikasi sudah dibaca" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/notifikasiController.js", note: "Mengambil daftar & ubah status sudah dibaca" },
+          { path: "backend/src/services/notificationService.js", note: "Mesin pembuat notifikasi otomatis dari pengukuran, posyandu & dokter" }
+        ],
+        models: [
+          { path: "backend/src/models/Notifikasi.js", note: "Tabel penyimpanan pesan notifikasi tiap akun" }
+        ],
+        story: [
+          "Saat Petugas input balita gizi buruk atau Dokter buat rekomendasi, notificationService.js otomatis menulis pesan ke tabel Notifikasi.",
+          "Topbar.jsx rutin mengambil jumlah pesan baru untuk menampilkan angka merah di Lonceng.",
+          "Saat pengguna mengklik pesan, statusnya berubah menjadi sudah dibaca."
+        ]
+      },
+      {
+        id: 6,
+        group: "B. Administrasi (Khusus Admin)",
+        title: "Kelola Pengguna",
+        route: "/admin/pengguna",
+        roles: ["admin"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Reset Password, Hapus)",
+          petugas_gizi: "Tidak bisa buka",
+          dokter: "Tidak bisa buka",
+          orang_tua: "Tidak bisa buka"
+        },
+        desc: "Halaman khusus Admin untuk mengatur seluruh akun pengguna di sistem (Admin, Petugas Gizi, Dokter, Orang Tua), termasuk reset password jika ada yang lupa.",
+        frontend: [
+          { path: "frontend/src/pages/admin/UserManagement.jsx", note: "Tabel akun, filter role, form tambah/edit & reset password" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/users", note: "Menampilkan daftar pengguna dengan pencarian & filter role" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/users", note: "Membuat akun baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/users/:id", note: "Mengubah data/jabatan/status aktif akun" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/users/:id/reset-password", note: "Mengatur ulang kata sandi pengguna" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/users/:id", note: "Menghapus atau menonaktifkan akun" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/userController.js", note: "Menangani daftar, tambah, edit, reset password & hapus user" }
+        ],
+        models: [
+          { path: "backend/src/models/User.js", note: "Tabel akun pengguna" },
+          { path: "backend/src/models/Puskesmas.js", note: "Relasi puskesmas default" }
+        ],
+        story: [
+          "Admin membuka menu Kelola Pengguna (hanya tampil di sidebar Admin).",
+          "Admin bisa menambah staf baru atau mereset password pengguna yang lupa.",
+          "Semua perubahan langsung dicatat ke Log Aktivitas."
+        ]
+      },
+      {
+        id: 7,
+        group: "B. Administrasi (Khusus Admin)",
+        title: "Data Puskesmas",
+        route: "/admin/puskesmas",
+        roles: ["admin"],
+        access: {
+          admin: "Penuh (Lihat & Ubah)",
+          petugas_gizi: "Tidak bisa buka",
+          dokter: "Tidak bisa buka",
+          orang_tua: "Tidak bisa buka"
+        },
+        desc: "Mengatur profil resmi Puskesmas (nama, alamat, nomor telepon, email, nama kepala puskesmas) yang otomatis muncul sebagai kop surat di laporan PDF dan Excel.",
+        frontend: [
+          { path: "frontend/src/pages/admin/PuskesmasManagement.jsx", note: "Formulir profil Puskesmas" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/puskesmas", note: "Mengambil profil Puskesmas saat ini" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/puskesmas", note: "Menyimpan perubahan profil Puskesmas" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/puskesmasController.js", note: "Bagian getPuskesmas & updatePuskesmas" }
+        ],
+        models: [
+          { path: "backend/src/models/Puskesmas.js", note: "Tabel profil Puskesmas" }
+        ],
+        story: [
+          "Admin mengubah alamat atau nama Kepala Puskesmas di PuskesmasManagement.jsx.",
+          "puskesmasController.js memperbarui data di tabel Puskesmas.",
+          "Saat nanti mencetak PDF/Excel, kop surat otomatis memakai data terbaru ini."
+        ]
+      },
+      {
+        id: 8,
+        group: "B. Administrasi (Khusus Admin)",
+        title: "Data Posyandu (Wilayah Binaan)",
+        route: "/admin/posyandu",
+        roles: ["admin"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus)",
+          petugas_gizi: "Hanya dipakai sebagai pilihan dropdown",
+          dokter: "Hanya dipakai sebagai pilihan dropdown",
+          orang_tua: "Tidak bisa buka"
+        },
+        desc: "Mengelola daftar wilayah Posyandu binaan (Mawar, Melati, Anggrek, Kamboja, dll.) beserta kelurahan, alamat, dan nama ketua kader.",
+        frontend: [
+          { path: "frontend/src/pages/admin/PosyanduManagement.jsx", note: "Tabel daftar Posyandu & pop-up tambah/edit/hapus" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/posyandu", note: "Daftar semua Posyandu + jumlah balita terdaftar" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/posyandu", note: "Menambah Posyandu baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/posyandu/:id", note: "Mengubah data Posyandu" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/posyandu/:id", note: "Menghapus Posyandu (ditolak jika masih ada balita)" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/posyanduController.js", note: "CRUD Posyandu + proteksi agar Posyandu berpenghuni tidak terhapus" }
+        ],
+        models: [
+          { path: "backend/src/models/WilayahPosyandu.js", note: "Tabel daftar Posyandu" },
+          { path: "backend/src/models/Balita.js", note: "Dicek sebelum hapus agar data balita aman" }
+        ],
+        story: [
+          "Admin menambah Posyandu baru di PosyanduManagement.jsx.",
+          "Posyandu langsung tersimpan di tabel WilayahPosyandu dan muncul di pilihan saat mendaftarkan balita.",
+          "Jika Posyandu masih punya balita terdaftar, sistem otomatis menolak penghapusan."
+        ]
+      },
+      {
+        id: 9,
+        group: "B. Administrasi (Khusus Admin)",
+        title: "Log Aktivitas (Jejak Audit)",
+        route: "/admin/logs",
+        roles: ["admin"],
+        access: {
+          admin: "Penuh (Lihat & Filter)",
+          petugas_gizi: "Tidak bisa buka",
+          dokter: "Tidak bisa buka",
+          orang_tua: "Tidak bisa buka"
+        },
+        desc: "Buku catatan otomatis seluruh kegiatan pengguna (login, tambah/edit/hapus data, cetak laporan) lengkap dengan waktu WIB, nama pelaku, modul, dan detail aksi.",
+        frontend: [
+          { path: "frontend/src/pages/admin/ActivityLogs.jsx", note: "Tabel riwayat aktivitas dengan filter modul & rentang tanggal" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/logs", note: "Mengambil catatan aktivitas terbaru dengan halaman & filter" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/logAktivitasController.js", note: "Menyaring dan menampilkan daftar log" },
+          { path: "backend/src/middlewares/activityLogger.js", note: "Fungsi logActivity yang dipanggil di hampir semua controller" }
+        ],
+        models: [
+          { path: "backend/src/models/LogAktivitas.js", note: "Tabel rekaman aktivitas" },
+          { path: "backend/src/models/User.js", note: "Menampilkan nama & role pelaku" }
+        ],
+        story: [
+          "Setiap kali ada aksi penting di sistem, activityLogger.js otomatis menulis 1 baris ke LogAktivitas.",
+          "Admin membuka ActivityLogs.jsx untuk memantau siapa mengubah data apa dan kapan."
+        ]
+      },
+      {
+        id: 10,
+        group: "B. Administrasi (Khusus Admin)",
+        title: "Pengaturan Sistem",
+        route: "/admin/pengaturan",
+        roles: ["admin"],
+        access: {
+          admin: "Penuh (Lihat & Ubah)",
+          petugas_gizi: "Tidak bisa buka",
+          dokter: "Tidak bisa buka",
+          orang_tua: "Tidak bisa buka"
+        },
+        desc: "Mengubah nama aplikasi (default: Gizita), URL logo, informasi kontak puskesmas di layar, serta jumlah hari pengingat notifikasi jadwal.",
+        frontend: [
+          { path: "frontend/src/pages/admin/SystemSettings.jsx", note: "Form pengaturan aplikasi & pratinjau logo" },
+          { path: "frontend/src/context/SettingsContext.jsx", note: "Langsung memperbarui nama/logo di Sidebar & halaman Login" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/pengaturan", note: "Memuat pengaturan saat ini" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/pengaturan", note: "Menyimpan perubahan pengaturan" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/pengaturanController.js", note: "Bagian getSettings & updateSettings" }
+        ],
+        models: [
+          { path: "backend/src/models/PengaturanSistem.js", note: "Tabel konfigurasi pasangan kunci-nilai" }
+        ],
+        story: [
+          "Admin mengubah nama aplikasi atau kontak di SystemSettings.jsx lalu klik Simpan.",
+          "pengaturanController.js menyimpan perubahan ke tabel PengaturanSistem.",
+          "SettingsContext.jsx langsung menyegarkan tampilan di Sidebar & header."
+        ]
+      },
+      {
+        id: 11,
+        group: "C. Data & Pemantauan Gizi",
+        title: "Data Balita",
+        route: "/balita",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus)",
+          petugas_gizi: "Penuh (Tambah, Edit, Hapus)",
+          dokter: "Baca saja (Semua balita)",
+          orang_tua: "Baca saja (Khusus anaknya sendiri)"
+        },
+        desc: "Daftar seluruh balita terdaftar. Saat mendaftarkan balita baru, Admin/Petugas bisa memilih Orang Tua yang sudah ada (1 akun orang tua bisa punya banyak anak) atau mendaftarkan Orang Tua baru sekaligus otomatis dibuatkan akun login.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/BalitaList.jsx", note: "Tabel balita, pencarian, filter Posyandu & form tambah balita 2 tab" },
+          { path: "frontend/src/components/common/ParentAccountModal.jsx", note: "Pop-up langsung menampilkan Email, Username & Password akun Orang Tua" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/balita", note: "Daftar balita (otomatis disaring jika login sebagai Orang Tua)" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/balita", note: "Mendaftarkan balita + otomatis buat akun login Orang Tua jika baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/balita/:id", note: "Mengubah biodata balita" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/balita/:id", note: "Menghapus (atau menonaktifkan jika punya riwayat ukur)" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/balitaController.js", note: "CRUD balita + aturan isolasi data Orang Tua" },
+          { path: "backend/src/services/parentAccountService.js", note: "Membuat akun login Orang Tua otomatis saat daftar balita" }
+        ],
+        models: [
+          { path: "backend/src/models/Balita.js", note: "Tabel biodata balita" },
+          { path: "backend/src/models/OrangTua.js", note: "Tabel data ibu/ayah yang terhubung" },
+          { path: "backend/src/models/User.js", note: "Akun login Orang Tua yang otomatis dibuat" },
+          { path: "backend/src/models/WilayahPosyandu.js", note: "Posyandu tempat balita terdaftar" }
+        ],
+        story: [
+          "Admin/Petugas klik Daftarkan Balita Baru di BalitaList.jsx.",
+          "Bisa pilih tab 'Orang Tua Baru + Akun' (otomatis buat login) atau 'Orang Tua Terdaftar' (untuk adik/kakaknya).",
+          "balitaController.js menyimpan balita ke tabel Balita dan (jika baru) membuat akun lewat parentAccountService.js.",
+          "ParentAccountModal.jsx langsung muncul menampilkan Email & Password untuk diberikan ke orang tua."
+        ]
+      },
+      {
+        id: 12,
+        group: "C. Data & Pemantauan Gizi",
+        title: "Detail Balita (5 Tab Lengkap)",
+        route: "/balita/:id",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Semua tab + tambah medis + hapus ukur)",
+          petugas_gizi: "Lihat semua tab + hapus pengukuran",
+          dokter: "Lihat semua tab + tambah pemeriksaan & rekomendasi",
+          orang_tua: "Baca saja (Khusus anaknya sendiri)"
+        },
+        desc: "Halaman rekam lengkap 1 anak balita yang menggabungkan biodata dengan 5 tab: Riwayat Pengukuran, Grafik KMS WHO, Rencana Intervensi, Pemeriksaan Dokter, dan Rekomendasi Medis.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/BalitaDetail.jsx", note: "Halaman biodata balita + 5 tab riwayat lengkap" },
+          { path: "frontend/src/components/charts/KmsChart.jsx", note: "Grafik kurva pertumbuhan WHO di tab ke-2" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/balita/:id", note: "Mengambil biodata + seluruh riwayat 1 balita sekaligus" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/growth/kms/:id", note: "Mengambil data grafik KMS (BB/U, TB/U, BB/TB)" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/pemeriksaan", note: "Tambah cepat pemeriksaan dari tab Dokter" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/rekomendasi", note: "Tambah cepat rekomendasi dari tab Dokter" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/pengukuran/:id", note: "Menghapus 1 baris riwayat pengukuran" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/balitaController.js", note: "Bagian getBalitaDetail (cek kepemilikan jika Orang Tua)" },
+          { path: "backend/src/controllers/growthController.js", note: "Menghitung titik kurva WHO" },
+          { path: "backend/src/controllers/pengukuranController.js", note: "Menghapus riwayat pengukuran" }
+        ],
+        models: [
+          { path: "backend/src/models/Balita.js", note: "Biodata balita" },
+          { path: "backend/src/models/Pengukuran.js", note: "Tab 1: riwayat BB & TB" },
+          { path: "backend/src/models/RencanaIntervensi.js", note: "Tab 3: rencana intervensi" },
+          { path: "backend/src/models/CatatanPemeriksaan.js", note: "Tab 4: pemeriksaan dokter" },
+          { path: "backend/src/models/RekomendasiDokter.js", note: "Tab 5: rekomendasi dokter" }
+        ],
+        story: [
+          "Pengguna klik tombol Detail pada salah satu balita.",
+          "BalitaDetail.jsx memanggil /api/balita/:id untuk menarik seluruh riwayat anak tersebut.",
+          "Jika yang login adalah Orang Tua dan mencoba membuka ID anak orang lain, server langsung menolak (403)."
+        ]
+      },
+      {
+        id: 13,
+        group: "C. Data & Pemantauan Gizi",
+        title: "Data Orang Tua / Wali",
+        route: "/orang-tua",
+        roles: ["admin", "petugas_gizi", "dokter"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus, Buat Akun Login)",
+          petugas_gizi: "Penuh (Tambah, Edit, Hapus, Buat Akun Login)",
+          dokter: "Baca saja",
+          orang_tua: "Tidak ada di menu (akses profil sendiri)"
+        },
+        desc: "Daftar orang tua/wali balita beserta jumlah anak yang terhubung dan status akun login-nya. Admin/Petugas bisa membuat akun login otomatis saat mendaftar atau membuatkan akun susulan.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/OrangTuaList.jsx", note: "Tabel orang tua, status akun login, tombol Buat Akun & form CRUD" },
+          { path: "frontend/src/components/common/ParentAccountModal.jsx", note: "Pop-up salin Email, Username & Password setelah akun dibuat" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/orang-tua", note: "Daftar orang tua beserta anak & akun loginnya" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/orang-tua", note: "Tambah data orang tua + langsung buatkan akun login" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/orang-tua/:id/buat-akun", note: "Buatkan akun login untuk orang tua lama yang belum punya akun" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/orang-tua/:id", note: "Ubah data orang tua" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/orang-tua/:id", note: "Hapus orang tua (ditolak jika masih terhubung dengan balita)" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/orangTuaController.js", note: "CRUD orang tua + fitur buat akun susulan" },
+          { path: "backend/src/services/parentAccountService.js", note: "Generator email/username unik & password awal orang tua" }
+        ],
+        models: [
+          { path: "backend/src/models/OrangTua.js", note: "Tabel data ibu, ayah, NIK, HP, alamat & user_id" },
+          { path: "backend/src/models/User.js", note: "Akun login role orang_tua" },
+          { path: "backend/src/models/Balita.js", note: "Daftar anak yang terhubung" }
+        ],
+        story: [
+          "Admin/Petugas menambahkan data Ibu di OrangTuaList.jsx.",
+          "orangTuaController.js memanggil parentAccountService.js untuk membuat akun login secara otomatis.",
+          "Layar langsung memunculkan pop-up Email & Password agar bisa dikirim via WhatsApp ke orang tua."
+        ]
+      },
+      {
+        id: 14,
+        group: "C. Data & Pemantauan Gizi",
+        title: "Input Pengukuran Antropometri",
+        route: "/pengukuran/input",
+        roles: ["admin", "petugas_gizi"],
+        access: {
+          admin: "Penuh (Hitung live & Simpan)",
+          petugas_gizi: "Penuh (Hitung live & Simpan)",
+          dokter: "Tidak bisa buka",
+          orang_tua: "Tidak bisa buka"
+        },
+        desc: "Formulir penimbangan balita (Berat Badan, Tinggi Badan, Cara Ukur, Lingkar Kepala, LILA). Saat angka diketik, kalkulator WHO langsung memprediksi status gizi secara real-time sebelum disimpan.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/PengukuranInput.jsx", note: "Form pilih balita, input BB/TB & kartu pratinjau Z-Score real-time" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/balita?limit=100", note: "Mengisi dropdown pilihan balita" },
+          { method: "POST", label: "HITUNG", endpoint: "/api/pengukuran/preview", note: "Menghitung Z-Score WHO langsung tanpa menyimpan dulu" },
+          { method: "POST", label: "SIMPAN", endpoint: "/api/pengukuran", note: "Menyimpan pengukuran, status gizi & kirim notifikasi jika bermasalah" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/pengukuranController.js", note: "Pratinjau hitung & simpan pengukuran + status gizi" },
+          { path: "backend/src/services/zscoreService.js", note: "Rumus WHO LMS + koreksi 0.7 cm berdiri/terlentang + Permenkes 2/2020" },
+          { path: "backend/src/services/notificationService.js", note: "Kirim peringatan otomatis ke Dokter & Orang Tua jika status gizi bermasalah" }
+        ],
+        models: [
+          { path: "backend/src/models/Pengukuran.js", note: "Menyimpan angka BB, TB, umur bulan, cara ukur" },
+          { path: "backend/src/models/StatusGizi.js", note: "Menyimpan hasil Z-Score BB/U, TB/U, BB/TB & status final" },
+          { path: "backend/src/models/WhoLms.js", note: "Tabel standar WHO" }
+        ],
+        story: [
+          "Petugas Gizi memilih balita lalu mengetik BB & TB di PengukuranInput.jsx.",
+          "Layar otomatis memanggil /api/pengukuran/preview -> zscoreService.js menghitung Z-Score WHO.",
+          "Saat Petugas klik Simpan, data masuk ke tabel Pengukuran & StatusGizi.",
+          "Jika hasilnya Gizi Kurang/Buruk/Stunting, Dokter & Orang Tua otomatis mendapat notifikasi lonceng."
+        ]
+      },
+      {
+        id: 15,
+        group: "C. Data & Pemantauan Gizi",
+        title: "Grafik KMS (Pantau Pertumbuhan)",
+        route: "/pantau-pertumbuhan",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Bisa pilih semua balita",
+          petugas_gizi: "Bisa pilih semua balita",
+          dokter: "Bisa pilih semua balita",
+          orang_tua: "Hanya bisa memilih anaknya sendiri"
+        },
+        desc: "Menampilkan kurva Kartu Menuju Sehat (KMS) standar WHO lengkap dengan garis batas -3 SD sampai +3 SD serta titik pertumbuhan aktual anak pada 3 pilihan indikator: BB/U, TB/U, dan BB/TB.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/GrowthMonitoring.jsx", note: "Pemilih balita, tombol switch BB/U, TB/U, BB/TB & tabel riwayat" },
+          { path: "frontend/src/components/charts/KmsChart.jsx", note: "Gambar grafik garis kurva WHO interaktif (Recharts)" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/balita?limit=100", note: "Mengisi daftar pilihan balita" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/growth/kms/:balitaId?indicator=BBU|TBU|BBTB", note: "Mengambil titik kurva standar WHO & titik aktual anak" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/growthController.js", note: "Menghitung kurva 0-60 bulan (BBU/TBU) & 45-120 cm (BBTB)" }
+        ],
+        models: [
+          { path: "backend/src/models/Balita.js", note: "Membaca jenis kelamin (kurva Laki-laki & Perempuan berbeda)" },
+          { path: "backend/src/models/Pengukuran.js", note: "Membaca seluruh riwayat titik ukur balita" },
+          { path: "backend/src/models/StatusGizi.js", note: "Membaca nilai Z-Score di tooltip grafik" }
+        ],
+        story: [
+          "Pengguna memilih nama anak & indikator (misalnya TB/U) di GrowthMonitoring.jsx.",
+          "growthController.js membangkitkan kurva WHO sesuai jenis kelamin anak dan menempelkan titik hasil ukur.",
+          "KmsChart.jsx menggambar garis warna-warni kurva di layar."
+        ]
+      },
+      {
+        id: 16,
+        group: "C. Data & Pemantauan Gizi",
+        title: "Status Gizi Balita",
+        route: "/status-gizi",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Lihat & filter semua balita",
+          petugas_gizi: "Lihat & filter semua balita",
+          dokter: "Lihat & filter semua balita",
+          orang_tua: "Hanya melihat anaknya sendiri"
+        },
+        desc: "Tabel pemantauan status gizi terkini seluruh balita lengkap dengan nilai Z-Score BB/U, TB/U, BB/TB, status akhir berwarna, serta filter khusus balita perlu perhatian.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/StatusGiziList.jsx", note: "Tabel status gizi, pencarian nama/NIK & filter Posyandu/kategori" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/status-gizi", note: "Daftar balita dengan status gizi pengukuran terakhir" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/status-gizi/summary", note: "Ringkasan jumlah tiap kategori gizi" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/posyandu", note: "Pilihan filter Posyandu" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/statusGiziController.js", note: "Mengambil pengukuran terbaru tiap anak & menerapkan filter" }
+        ],
+        models: [
+          { path: "backend/src/models/Balita.js", note: "Daftar balita aktif" },
+          { path: "backend/src/models/Pengukuran.js", note: "Pengukuran paling akhir per balita" },
+          { path: "backend/src/models/StatusGizi.js", note: "Kategori & nilai Z-Score" }
+        ],
+        story: [
+          "Pengguna membuka Status Gizi Balita dan memilih filter (misalnya hanya yang Perlu Perhatian).",
+          "statusGiziController.js menyaring data pengukuran terakhir tiap anak dan menampilkannya dalam tabel berwarna."
+        ]
+      },
+      {
+        id: 17,
+        group: "D. Intervensi, PMT & Posyandu",
+        title: "Rencana Intervensi Gizi",
+        route: "/intervensi",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus)",
+          petugas_gizi: "Penuh (Tambah, Edit, Hapus)",
+          dokter: "Penuh (Tambah, Edit, Hapus)",
+          orang_tua: "Baca saja (Khusus anaknya sendiri)"
+        },
+        desc: "Mencatat program penanganan bagi balita bermasalah gizi (PMT pemulihan, konseling gizi, suplemen, atau rujukan), target perbaikan, periode, dan status pelaksanaannya.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/IntervensiList.jsx", note: "Tabel rencana intervensi, filter status & modal tambah/edit/hapus" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/intervensi", note: "Daftar rencana intervensi" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/intervensi", note: "Membuat rencana intervensi baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/intervensi/:id", note: "Memperbarui target atau status intervensi" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/intervensi/:id", note: "Menghapus rencana intervensi" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/intervensiController.js", note: "CRUD intervensi + pembatasan khusus anak sendiri untuk Orang Tua" }
+        ],
+        models: [
+          { path: "backend/src/models/RencanaIntervensi.js", note: "Tabel program intervensi gizi" },
+          { path: "backend/src/models/Balita.js", note: "Balita penerima intervensi" }
+        ],
+        story: [
+          "Dokter atau Petugas Gizi membuat rencana intervensi (misal: PMT selama 30 hari) di IntervensiList.jsx.",
+          "Data tersimpan di tabel RencanaIntervensi dan langsung bisa dipantau oleh Orang Tua anak tersebut."
+        ]
+      },
+      {
+        id: 18,
+        group: "D. Intervensi, PMT & Posyandu",
+        title: "Jadwal PMT (Pemberian Makanan Tambahan)",
+        route: "/pmt/jadwal",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Buat jadwal, Edit, Hapus, Catat Konsumsi)",
+          petugas_gizi: "Penuh (Buat jadwal, Edit, Hapus, Catat Konsumsi)",
+          dokter: "Baca saja",
+          orang_tua: "Baca saja (Khusus anaknya sendiri)"
+        },
+        desc: "Mengatur tanggal pembagian makanan tambahan (PMT) beserta menu & jumlah porsi untuk balita, sekaligus mencatat apakah makanannya dihabiskan anak.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/JadwalPmt.jsx", note: "Tabel jadwal PMT, form tambah/edit & modal Catat Konsumsi" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/pmt/jadwal", note: "Daftar jadwal distribusi PMT" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/pmt/jadwal", note: "Membuat jadwal PMT baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/pmt/jadwal/:id", note: "Mengubah jadwal PMT" },
+          { method: "POST", label: "CATAT", endpoint: "/api/pmt/konsumsi", note: "Mencatat porsi yang dimakan balita (habis/sebagian/tidak)" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/pmt/jadwal/:id", note: "Menghapus jadwal PMT" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/pmtController.js", note: "Mengelola jadwal PMT & pencatatan porsi konsumsi" }
+        ],
+        models: [
+          { path: "backend/src/models/JadwalPmt.js", note: "Tabel jadwal pemberian PMT" },
+          { path: "backend/src/models/KonsumsiPmt.js", note: "Tabel catatan porsi yang dihabiskan" },
+          { path: "backend/src/models/MenuMakanan.js", note: "Menu makanan yang diberikan" }
+        ],
+        story: [
+          "Petugas membuat jadwal PMT untuk balita tertentu dengan memilih menu dari katalog.",
+          "Setelah makanan diberikan, Petugas klik tombol Catat dan pilih Habis/Sebagian/Tidak.",
+          "Status jadwal otomatis berubah menjadi 'diberikan' dan Orang Tua bisa melihat riwayatnya."
+        ]
+      },
+      {
+        id: 19,
+        group: "D. Intervensi, PMT & Posyandu",
+        title: "Catat / Kepatuhan Konsumsi PMT",
+        route: "/pmt/konsumsi",
+        roles: ["admin", "petugas_gizi", "dokter"],
+        access: {
+          admin: "Lihat ringkasan & riwayat",
+          petugas_gizi: "Lihat ringkasan & riwayat",
+          dokter: "Lihat ringkasan & riwayat",
+          orang_tua: "Tidak ada di menu"
+        },
+        desc: "Halaman rekap persentase kepatuhan konsumsi PMT balita (berapa persen yang habis, sebagian, dan tidak dimakan) yang bisa difilter per Posyandu.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/KonsumsiPmt.jsx", note: "Kartu persentase kepatuhan PMT & tabel riwayat konsumsi" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/pmt/compliance", note: "Menghitung total habis/sebagian/tidak & persen kepatuhan" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/pmt/jadwal?status=diberikan", note: "Daftar PMT yang sudah diberikan" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/posyandu", note: "Dropdown filter Posyandu" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/pmtController.js", note: "Bagian getComplianceSummary & listJadwal" }
+        ],
+        models: [
+          { path: "backend/src/models/KonsumsiPmt.js", note: "Data hasil konsumsi balita" },
+          { path: "backend/src/models/JadwalPmt.js", note: "Jadwal PMT terkait" }
+        ],
+        story: [
+          "Staf memilih Posyandu di KonsumsiPmt.jsx.",
+          "pmtController.js menghitung persentase kepatuhan dari seluruh catatan konsumsi PMT dan menampilkannya."
+        ]
+      },
+      {
+        id: 20,
+        group: "D. Intervensi, PMT & Posyandu",
+        title: "Menu Makanan PMT",
+        route: "/menu",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus/Nonaktifkan)",
+          petugas_gizi: "Penuh (Tambah, Edit, Hapus/Nonaktifkan)",
+          dokter: "Baca saja",
+          orang_tua: "Baca saja (Referensi menu bergizi)"
+        },
+        desc: "Katalog referensi menu makanan bergizi PMT lengkap dengan nilai energi (kkal), protein (gram), porsi standar, bahan, dan cara pembuatan.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/MenuMakanan.jsx", note: "Daftar kartu/tabel menu makanan & modal tambah/edit" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/menu", note: "Menampilkan daftar menu dengan pencarian & filter jenis" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/menu", note: "Menambah menu PMT baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/menu/:id", note: "Mengubah informasi menu" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/menu/:id", note: "Menghapus (atau menonaktifkan jika sudah dipakai di jadwal PMT)" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/menuController.js", note: "CRUD menu + proteksi nonaktif jika menu sudah pernah dipakai" }
+        ],
+        models: [
+          { path: "backend/src/models/MenuMakanan.js", note: "Tabel katalog menu makanan bergizi" },
+          { path: "backend/src/models/JadwalPmt.js", note: "Dicek sebelum hapus menu" }
+        ],
+        story: [
+          "Petugas Gizi menginput resep menu bergizi beserta kalori & protein di MenuMakanan.jsx.",
+          "Menu langsung bisa dipilih di Jadwal PMT dan dibaca Orang Tua sebagai panduan memasak di rumah."
+        ]
+      },
+      {
+        id: 21,
+        group: "D. Intervensi, PMT & Posyandu",
+        title: "Jadwal Posyandu & Kunjungan",
+        route: "/jadwal-posyandu",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Buat jadwal, Edit, Hapus, Catat Kunjungan)",
+          petugas_gizi: "Penuh (Buat jadwal, Edit, Hapus, Catat Kunjungan)",
+          dokter: "Baca saja",
+          orang_tua: "Baca saja (Agenda Posyandu)"
+        },
+        desc: "Menampilkan jadwal pelaksanaan Posyandu (tanggal, jam, lokasi, kegiatan) beserta pencatatan daftar kehadiran balita yang datang.",
+        frontend: [
+          { path: "frontend/src/pages/gizi/JadwalPosyandu.jsx", note: "Tabel agenda Posyandu, modal tambah/edit & modal Catat Kunjungan" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/jadwal-posyandu", note: "Daftar jadwal Posyandu" },
+          { method: "GET", label: "AMBIL", endpoint: "/api/jadwal-posyandu/:id", note: "Detail jadwal & daftar kehadiran balita" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/jadwal-posyandu", note: "Buat jadwal baru + kirim notifikasi otomatis" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/jadwal-posyandu/:id", note: "Ubah jadwal Posyandu" },
+          { method: "POST", label: "CATAT", endpoint: "/api/jadwal-posyandu/:id/kunjungan", note: "Catat kehadiran balita pada jadwal tersebut" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/jadwal-posyandu/:id", note: "Hapus jadwal Posyandu" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/jadwalPosyanduController.js", note: "CRUD jadwal & pencatatan kunjungan balita" },
+          { path: "backend/src/services/notificationService.js", note: "Kirim notifikasi jadwal baru ke Dokter, Petugas & Orang Tua" }
+        ],
+        models: [
+          { path: "backend/src/models/JadwalPosyandu.js", note: "Tabel agenda Posyandu" },
+          { path: "backend/src/models/KunjunganPosyandu.js", note: "Tabel absensi balita yang hadir" },
+          { path: "backend/src/models/WilayahPosyandu.js", note: "Wilayah Posyandu penyelenggara" }
+        ],
+        story: [
+          "Petugas membuat jadwal Posyandu bulan depan di JadwalPosyandu.jsx.",
+          "Sistem otomatis mengirim notifikasi lonceng ke Dokter, Petugas & Orang Tua.",
+          "Saat hari pelaksanaan, Petugas klik Kunjungan untuk mencatat balita yang hadir."
+        ]
+      },
+      {
+        id: 22,
+        group: "E. Medis Dokter & Laporan",
+        title: "Pemeriksaan Kesehatan Dokter",
+        route: "/dokter/pemeriksaan",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus)",
+          petugas_gizi: "Baca saja",
+          dokter: "Penuh (Tambah, Edit, Hapus)",
+          orang_tua: "Baca saja (Khusus anaknya sendiri)"
+        },
+        desc: "Mencatat hasil pemeriksaan medis oleh Dokter terhadap balita, meliputi tanggal periksa, keluhan, hasil diagnosis, tindakan medis, dan catatan lanjutan.",
+        frontend: [
+          { path: "frontend/src/pages/dokter/PemeriksaanList.jsx", note: "Tabel riwayat pemeriksaan dokter & modal tambah/edit/hapus" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/pemeriksaan", note: "Daftar pemeriksaan (otomatis disaring untuk Orang Tua)" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/pemeriksaan", note: "Menyimpan hasil pemeriksaan baru" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/pemeriksaan/:id", note: "Mengedit catatan pemeriksaan" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/pemeriksaan/:id", note: "Menghapus catatan pemeriksaan" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/pemeriksaanController.js", note: "CRUD pemeriksaan dokter + isolasi data Orang Tua" }
+        ],
+        models: [
+          { path: "backend/src/models/CatatanPemeriksaan.js", note: "Tabel rekam pemeriksaan dokter" },
+          { path: "backend/src/models/Balita.js", note: "Balita yang diperiksa" },
+          { path: "backend/src/models/User.js", note: "Nama dokter pemeriksa" }
+        ],
+        story: [
+          "Dokter membuka Pemeriksaan Kesehatan dan memilih balita yang diperiksa.",
+          "Dokter mengisi keluhan, diagnosis & tindakan, lalu klik Simpan.",
+          "Data langsung tersimpan di CatatanPemeriksaan dan muncul di akun Petugas Gizi & Orang Tua anak tersebut."
+        ]
+      },
+      {
+        id: 23,
+        group: "E. Medis Dokter & Laporan",
+        title: "Rekomendasi Medis Dokter",
+        route: "/dokter/rekomendasi",
+        roles: ["admin", "petugas_gizi", "dokter", "orang_tua"],
+        access: {
+          admin: "Penuh (Tambah, Edit, Hapus)",
+          petugas_gizi: "Baca saja",
+          dokter: "Penuh (Tambah, Edit, Hapus)",
+          orang_tua: "Baca saja (Khusus anaknya sendiri)"
+        },
+        desc: "Tempat Dokter memberikan saran medis/gizi khusus untuk balita. Begitu disimpan, sistem otomatis mengirim pemberitahuan ke Petugas Gizi dan Orang Tua balita tersebut.",
+        frontend: [
+          { path: "frontend/src/pages/dokter/RekomendasiList.jsx", note: "Daftar rekomendasi dokter & modal tambah/edit/hapus" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/rekomendasi", note: "Daftar rekomendasi medis (terfilter untuk Orang Tua)" },
+          { method: "POST", label: "TAMBAH", endpoint: "/api/rekomendasi", note: "Menyimpan rekomendasi baru + kirim notifikasi" },
+          { method: "PUT", label: "UBAH", endpoint: "/api/rekomendasi/:id", note: "Mengedit isi rekomendasi" },
+          { method: "DELETE", label: "HAPUS", endpoint: "/api/rekomendasi/:id", note: "Menghapus rekomendasi" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/rekomendasiController.js", note: "CRUD rekomendasi medis" },
+          { path: "backend/src/services/notificationService.js", note: "Otomatis memberi tahu Petugas Gizi & Orang Tua anak" }
+        ],
+        models: [
+          { path: "backend/src/models/RekomendasiDokter.js", note: "Tabel saran & rekomendasi dokter" },
+          { path: "backend/src/models/Balita.js", note: "Balita penerima rekomendasi" }
+        ],
+        story: [
+          "Dokter menulis arahan pola makan / rujukan di RekomendasiList.jsx lalu klik Simpan.",
+          "rekomendasiController.js menyimpan data dan memanggil notificationService.js.",
+          "Orang Tua langsung melihat lonceng notifikasi baru dan bisa membaca arahan dokter dari HP."
+        ]
+      },
+      {
+        id: 24,
+        group: "E. Medis Dokter & Laporan",
+        title: "Cetak & Ekspor Laporan (Excel & PDF)",
+        route: "/laporan",
+        roles: ["admin", "petugas_gizi", "dokter"],
+        access: {
+          admin: "Penuh (Pratinjau, Unduh Excel & PDF)",
+          petugas_gizi: "Penuh (Pratinjau, Unduh Excel & PDF)",
+          dokter: "Penuh (Pratinjau, Unduh Excel & PDF)",
+          orang_tua: "Ditolak / Tidak bisa buka (keamanan data)"
+        },
+        desc: "Menghasilkan 4 jenis laporan resmi Puskesmas (Rekap Status Gizi, Balita Bermasalah, Rekap PMT, Rekap Kunjungan Posyandu) yang bisa dipratinjau di layar atau diunduh ke Excel (.xlsx) dan PDF (.pdf).",
+        frontend: [
+          { path: "frontend/src/pages/gizi/Laporan.jsx", note: "Pemilih jenis laporan, filter Posyandu/tanggal, pratinjau tabel & tombol unduh Excel/PDF" }
+        ],
+        apis: [
+          { method: "GET", label: "AMBIL", endpoint: "/api/laporan/preview", note: "Menampilkan isi tabel laporan di layar" },
+          { method: "GET", label: "UNDUH", endpoint: "/api/laporan/export-excel", note: "Mengunduh file spreadsheet .xlsx resmi" },
+          { method: "GET", label: "UNDUH", endpoint: "/api/laporan/export-pdf", note: "Mengunduh/membuka dokumen .pdf siap cetak" }
+        ],
+        backend: [
+          { path: "backend/src/controllers/laporanController.js", note: "Mengumpulkan data untuk 4 jenis laporan" },
+          { path: "backend/src/services/reportService.js", note: "Mesin pembentuk file Excel (exceljs) & PDF berkop surat (pdfkit)" }
+        ],
+        models: [
+          { path: "backend/src/models/Balita.js", note: "Data balita untuk laporan" },
+          { path: "backend/src/models/Pengukuran.js", note: "Hasil ukur BB & TB" },
+          { path: "backend/src/models/StatusGizi.js", note: "Status gizi balita" },
+          { path: "backend/src/models/JadwalPmt.js", note: "Data distribusi PMT" },
+          { path: "backend/src/models/KunjunganPosyandu.js", note: "Data kehadiran Posyandu" },
+          { path: "backend/src/models/Puskesmas.js", note: "Kop surat Puskesmas di atas laporan" }
+        ],
+        story: [
+          "Staf memilih jenis laporan dan filter Posyandu di Laporan.jsx.",
+          "Layar menampilkan tabel pratinjau dari /api/laporan/preview.",
+          "Saat klik Unduh Excel atau Cetak PDF, reportService.js merakit dokumen berkop surat Puskesmas dan langsung mengunduhnya ke komputer."
+        ]
+      }
+    ];
+
+    let activeRole = "all";
+    let searchQuery = "";
+    let selectedId = 3; // Default buka Dashboard / Beranda agar langsung familiar
+
+    const pageListEl = document.getElementById("pageList");
+    const detailPanelEl = document.getElementById("detailPanel");
+    const searchInputEl = document.getElementById("searchInput");
+    const roleFiltersEl = document.getElementById("roleFilters");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getFilteredPages() {
+      const q = searchQuery.trim().toLowerCase();
+      return PAGES.filter((p) => {
+        const matchRole = activeRole === "all" || p.roles.includes(activeRole);
+        if (!matchRole) return false;
+        if (!q) return true;
+        const haystack = [
+          p.title,
+          p.route,
+          p.group,
+          p.desc,
+          ...p.frontend.map((f) => f.path + " " + f.note),
+          ...p.backend.map((b) => b.path + " " + b.note),
+          ...p.models.map((m) => m.path + " " + m.note)
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderList() {
+      const filtered = getFilteredPages();
+      if (filtered.length === 0) {
+        pageListEl.innerHTML = '<div class="empty-list">Tidak ada halaman yang cocok dengan pencarian Anda. Coba kata lain seperti <strong>KMS</strong>, <strong>Balita</strong>, atau <strong>Laporan</strong>.</div>';
+        return;
+      }
+
+      if (!filtered.some((p) => p.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      const grouped = {};
+      filtered.forEach((p) => {
+        if (!grouped[p.group]) grouped[p.group] = [];
+        grouped[p.group].push(p);
+      });
+
+      let html = "";
+      Object.keys(grouped).forEach((groupName) => {
+        html += '<div>';
+        html += '<div class="group-label">' + escapeHtml(groupName) + '</div>';
+        html += '<div class="group-items">';
+        grouped[groupName].forEach((p) => {
+          const isActive = p.id === selectedId;
+          html +=
+            '<button type="button" class="page-item' + (isActive ? ' active' : '') + '" data-page-id="' + p.id + '">' +
+              '<div>' +
+                '<span class="page-item-title">' + escapeHtml(p.title) + '</span>' +
+                '<span class="page-item-route">' + escapeHtml(p.route) + '</span>' +
+              '</div>' +
+              '<span class="page-num">#' + p.id + '</span>' +
+            '</button>';
+        });
+        html += '</div></div>';
+      });
+
+      pageListEl.innerHTML = html;
+    }
+
+    function getAccessClass(text) {
+      const lower = text.toLowerCase();
+      if (lower.includes("tidak bisa") || lower.includes("ditolak") || lower.includes("tidak ada")) return "access-none";
+      if (lower.includes("penuh") || lower.includes("bisa mendaftar") || lower.includes("bisa dipakai")) return "access-full";
+      return "access-read";
+    }
+
+    function methodClass(method) {
+      const m = method.toUpperCase();
+      if (m === "GET") return "m-get";
+      if (m === "POST") return "m-post";
+      if (m === "PUT") return "m-put";
+      return "m-delete";
+    }
+
+    function renderFileChips(items) {
+      return items.map((item) => (
+        '<div class="file-chip">' +
+          '<div class="file-chip-info">' +
+            '<span class="file-path">' + escapeHtml(item.path) + '</span>' +
+            '<span class="file-note">' + escapeHtml(item.note) + '</span>' +
+          '</div>' +
+          '<button type="button" class="copy-btn" data-copy="' + escapeHtml(item.path) + '">Salin</button>' +
+        '</div>'
+      )).join("");
+    }
+
+    function renderDetail() {
+      const p = PAGES.find((item) => item.id === selectedId) || PAGES[0];
+      const accessItems = [
+        { role: "Admin", text: p.access.admin },
+        { role: "Petugas Gizi", text: p.access.petugas_gizi },
+        { role: "Dokter", text: p.access.dokter },
+        { role: "Orang Tua", text: p.access.orang_tua }
+      ];
+
+      const apiHtml = p.apis.map((a) => (
+        '<div class="api-row">' +
+          '<div class="api-top">' +
+            '<span class="method-badge ' + methodClass(a.method) + '">' + escapeHtml(a.label) + ' (' + escapeHtml(a.method) + ')</span>' +
+            '<span class="file-path" style="font-size:11.5px;">' + escapeHtml(a.endpoint) + '</span>' +
+          '</div>' +
+          '<span class="file-note">' + escapeHtml(a.note) + '</span>' +
+        '</div>'
+      )).join("");
+
+      const storyHtml = p.story.map((step, idx) => (
+        '<div class="story-step">' +
+          '<span class="story-num">' + (idx + 1) + '</span>' +
+          '<div class="story-text">' + escapeHtml(step) + '</div>' +
+        '</div>'
+      )).join("");
+
+      detailPanelEl.innerHTML =
+        '<div class="detail-header-card">' +
+          '<div class="detail-top-row">' +
+            '<span class="eyebrow">Halaman #' + p.id + ' • ' + escapeHtml(p.group) + '</span>' +
+            '<span class="url-badge">URL: ' + escapeHtml(p.route) + '</span>' +
+          '</div>' +
+          '<h1 class="detail-title">' + escapeHtml(p.title) + '</h1>' +
+          '<p class="detail-desc">' + escapeHtml(p.desc) + '</p>' +
+          '<div class="access-grid">' +
+            accessItems.map((a) => (
+              '<div class="access-box ' + getAccessClass(a.text) + '">' +
+                '<strong>' + escapeHtml(a.role) + '</strong>' +
+                '<span>' + escapeHtml(a.text) + '</span>' +
+              '</div>'
+            )).join("") +
+          '</div>' +
+        '</div>' +
+
+        '<div class="diagram-card">' +
+          '<h2 class="section-heading">Peta Lokasi File (4 Bagian Utama)</h2>' +
+          '<p class="section-sub">Klik tombol <strong>Salin</strong> pada kotak mana saja untuk menyalin alamat file-nya.</p>' +
+          '<div class="layers-grid">' +
+            '<div class="layer-box layer-fe">' +
+              '<div class="layer-head"><span class="layer-step">1. Layar Tampilan (Frontend)</span></div>' +
+              '<p class="layer-explain">Mengatur apa yang dilihat &amp; diklik pengguna di browser.</p>' +
+              '<div class="file-list">' + renderFileChips(p.frontend) + '</div>' +
+            '</div>' +
+
+            '<div class="layer-box layer-api">' +
+              '<div class="layer-head"><span class="layer-step">2. Jalur Kirim Data (API)</span></div>' +
+              '<p class="layer-explain">Alamat perintah dari layar ke server (terdaftar di <code>backend/src/routes/index.js</code>).</p>' +
+              '<div class="file-list">' + apiHtml + '</div>' +
+            '</div>' +
+
+            '<div class="layer-box layer-be">' +
+              '<div class="layer-head"><span class="layer-step">3. Otak Pengolah (Backend)</span></div>' +
+              '<p class="layer-explain">Memproses simpan, ubah, hapus, perhitungan rumus &amp; notifikasi.</p>' +
+              '<div class="file-list">' + renderFileChips(p.backend) + '</div>' +
+            '</div>' +
+
+            '<div class="layer-box layer-db">' +
+              '<div class="layer-head"><span class="layer-step">4. Lemari Simpan (Database MySQL)</span></div>' +
+              '<p class="layer-explain">Tabel tempat data halaman ini disimpan secara permanen.</p>' +
+              '<div class="file-list">' + renderFileChips(p.models) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="story-card">' +
+          '<h2 class="section-heading">Alur Sederhana: Apa yang Terjadi di Belakang Layar?</h2>' +
+          '<p class="section-sub">Urutan singkat dari awal halaman dibuka sampai data tersimpan.</p>' +
+          '<div class="story-steps">' + storyHtml + '</div>' +
+        '</div>';
+    }
+
+    function renderGlobalTable() {
+      const tbody = document.getElementById("globalFilesBody");
+      tbody.innerHTML = GLOBAL_FILES.map((g) => (
+        '<tr>' +
+          '<td>' + escapeHtml(g.label) + '</td>' +
+          '<td><span class="file-path">' + escapeHtml(g.path) + '</span></td>' +
+          '<td><button type="button" class="copy-btn" data-copy="' + escapeHtml(g.path) + '">Salin</button></td>' +
+        '</tr>'
+      )).join("");
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "Tersalin";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove("copied");
+        }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // Event delegation
+    pageListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-page-id]");
+      if (!btn) return;
+      selectedId = Number(btn.getAttribute("data-page-id"));
+      renderList();
+      renderDetail();
+      if (window.innerWidth <= 1024) {
+        detailPanelEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) {
+        copyText(copyBtn.getAttribute("data-copy"), copyBtn);
+        return;
+      }
+      const closeTarget = e.target.closest("[data-close-modal]");
+      if (closeTarget) {
+        document.getElementById(closeTarget.getAttribute("data-close-modal")).classList.remove("open");
+        return;
+      }
+      if (e.target.classList.contains("modal-overlay")) {
+        e.target.classList.remove("open");
+      }
+    });
+
+    roleFiltersEl.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-role]");
+      if (!chip) return;
+      activeRole = chip.getAttribute("data-role");
+      roleFiltersEl.querySelectorAll(".role-chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      renderList();
+      renderDetail();
+    });
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderList();
+      renderDetail();
+    });
+
+    document.getElementById("btnOpenGuide").addEventListener("click", () => {
+      document.getElementById("modalGuide").classList.add("open");
+    });
+
+    document.getElementById("btnOpenGlobal").addEventListener("click", () => {
+      document.getElementById("modalGlobal").classList.add("open");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-overlay.open").forEach((m) => m.classList.remove("open"));
+      }
+      if (e.key === "/" && document.activeElement !== searchInputEl) {
+        e.preventDefault();
+        searchInputEl.focus();
+      }
+    });
+
+    // Initial render
+    renderGlobalTable();
+    renderList();
+    renderDetail();
+  </script>
+</body>
+</html>
