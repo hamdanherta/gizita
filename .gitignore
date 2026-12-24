@@ -33,3 +33,6 @@ switch-mode.js
 *.bak
 *.tmp
 
+# Local thesis reports (not pushed to GitHub)
+laporan/
+
